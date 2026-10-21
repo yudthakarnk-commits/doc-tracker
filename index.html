@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8" />
@@ -301,6 +301,62 @@
     .main-content{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
     .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
   }
+
+  /* === Customers Module === */
+  .cust-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .cust-card{background:#fff;border-radius:12px;padding:14px 16px;cursor:pointer;border:1px solid var(--border);transition:transform .15s,box-shadow .15s}
+  .cust-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(29,78,216,.12);border-color:var(--primary)}
+  .cust-card h4{margin:0 0 4px;color:#0f172a;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cust-card .cmeta{color:var(--muted);font-size:12px;margin-bottom:10px}
+  .cust-card .cnum{color:var(--primary);font-size:22px;font-weight:700}
+  .cust-card .csub{color:#94a3b8;font-size:11px}
+  .cust-list-toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .cust-list-toolbar input,.cust-list-toolbar select{padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:#fff}
+  .cust-list-toolbar input{flex:1;min-width:200px}
+  .cust-header-card{background:#fff;border-radius:14px;padding:20px 24px;margin-bottom:16px;display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;border:1px solid var(--border)}
+  .cust-avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:28px}
+  .cust-info h1{margin:0 0 6px;font-size:22px}
+  .cust-info .cmeta{color:var(--muted);font-size:13px;display:flex;gap:14px;flex-wrap:wrap}
+  .cust-tag{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600;margin-left:6px}
+  .cust-tag.vip{background:#fef3c7;color:#92400e}
+  .cust-tag.active{background:#dcfce7;color:#166534}
+  .cust-tag.risk{background:#fee2e2;color:#991b1b}
+  .cust-kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+  .cust-kpi .k{background:#fff;border-radius:12px;padding:14px 16px;border:1px solid var(--border);border-left:4px solid var(--primary)}
+  .cust-kpi .k.g{border-left-color:#16a34a}.cust-kpi .k.p{border-left-color:#7c3aed}
+  .cust-kpi .k.o{border-left-color:#ea580c}.cust-kpi .k.r{border-left-color:#dc2626}
+  .cust-kpi .klbl{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+  .cust-kpi .kval{font-size:22px;font-weight:700;margin:4px 0 2px;color:var(--primary)}
+  .cust-kpi .k.g .kval{color:#16a34a}.cust-kpi .k.p .kval{color:#7c3aed}
+  .cust-kpi .k.o .kval{color:#ea580c}.cust-kpi .k.r .kval{color:#dc2626}
+  .cust-kpi .ksub{font-size:11px;color:#94a3b8}
+  .cust-row{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+  .cust-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+  .cust-pane{background:#fff;border-radius:12px;padding:16px;border:1px solid var(--border)}
+  .cust-pane h3{margin:0 0 12px;font-size:14px;color:#334155}
+  .cust-chart{height:260px;position:relative}
+  .cust-donut{height:220px;position:relative}
+  .next-order{background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;color:#92400e}
+  .next-order .lbl2{font-size:11px;font-weight:600;text-transform:uppercase}
+  .next-order .ndate{font-size:20px;font-weight:700;margin-top:2px}
+  .breed-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px}
+  .breed-row .bnm{width:90px;font-weight:600}
+  .breed-row .btrk{flex:1;background:#f1f5f9;border-radius:4px;height:16px;overflow:hidden}
+  .breed-row .bfl{height:100%;background:linear-gradient(90deg,#8b5cf6,#7c3aed);border-radius:4px}
+  .breed-row .bpc{width:110px;text-align:right;font-size:12px;color:var(--muted)}
+  .cust-table{width:100%;border-collapse:collapse;font-size:13px}
+  .cust-table th{text-align:left;padding:8px 10px;background:#f8fafc;color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase}
+  .cust-table td{padding:9px 10px;border-top:1px solid #f1f5f9}
+  .cust-table tr:hover td{background:#fafbfc}
+  .cust-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .cust-diff-pos{color:#16a34a;font-weight:600}.cust-diff-neg{color:#dc2626;font-weight:600}
+  .cust-back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:#fff;border:1px solid var(--border);border-radius:8px;cursor:pointer;color:#334155;font-size:13px;margin-bottom:12px}
+  .cust-back-btn:hover{background:#f1f5f9}
+  @media(max-width:900px){
+    .cust-kpi{grid-template-columns:repeat(2,1fr)}
+    .cust-row,.cust-row3{grid-template-columns:1fr}
+    .cust-header-card{grid-template-columns:auto 1fr;grid-template-rows:auto auto}
+  }
 </style>
 </head>
 <body>
@@ -446,6 +502,7 @@
     <button class="bnav-item" data-tab="summary" onclick="switchTab('summary')"><span class="bnav-icon">📊</span><span>Summary</span></button>
     <button class="bnav-item" data-tab="forecast" onclick="switchTab('forecast')"><span class="bnav-icon">📈</span><span>Forecast</span></button>
     <button class="bnav-item" data-tab="transport" onclick="switchTab('transport')"><span class="bnav-icon">🚚</span><span>Transport</span></button>
+    <button class="bnav-item" data-tab="customers" onclick="switchTab('customers')"><span class="bnav-icon">👥</span><span>Customers</span></button>
     <!-- Upstream app — the sidebar is hidden at this width, so it needs its own entry here -->
     <a class="bnav-item" href="./hatchery-os.html" style="text-decoration:none"><span class="bnav-icon">🥚</span><span>Hatchery</span></a>
     <button class="bnav-item hidden" data-tab="admin" id="adminTabMobile" onclick="switchTab('admin')"><span class="bnav-icon">⚙️</span><span>Admin</span></button>
@@ -459,6 +516,7 @@
       <button class="nav-item" data-tab="summary" onclick="switchTab('summary')" title="Summarize"><span class="nav-icon">📊</span><span class="nav-label">Summarize</span></button>
       <button class="nav-item" data-tab="forecast" onclick="switchTab('forecast')" title="Forecast" data-i18n-title="navForecast"><span class="nav-icon">📈</span><span class="nav-label" data-i18n="navForecast">Forecast ลูกไก่</span></button>
       <button class="nav-item" data-tab="transport" onclick="switchTab('transport')" title="Transport"><span class="nav-icon">🚚</span><span class="nav-label">Transport</span></button>
+      <button class="nav-item" data-tab="customers" onclick="switchTab('customers')" title="Customers"><span class="nav-icon">👥</span><span class="nav-label">Customers</span></button>
       <button class="nav-item hidden" data-tab="admin" id="adminTab" onclick="switchTab('admin')" title="Admin"><span class="nav-icon">⚙️</span><span class="nav-label">Admin</span></button>
       <!-- Upstream: same origin, so the Supabase session carries over — no second login. -->
       <div class="sidebar-section-label">Upstream</div>
@@ -792,6 +850,108 @@
         <div class="table-wrap" id="transportTableWrap">
           <p style="text-align:center;padding:24px;color:var(--muted)">กรุณาโหลดข้อมูล...</p>
         </div>
+      </div>
+    </div>
+
+
+    <!-- ════════════ CUSTOMERS LIST TAB ════════════ -->
+    <div id="tab-customers" class="hidden">
+      <div class="cust-list-toolbar">
+        <input id="custSearch" placeholder="🔍 ค้นหาลูกค้า / Search customer..." oninput="renderCustomerList()"/>
+        <select id="custTypeFilter" onchange="renderCustomerList()">
+          <option value="">All Customer Types</option>
+          <option value="Customer">Customer</option>
+          <option value="Contract Farm">Contract Farm</option>
+          <option value="Company Farm">Company Farm</option>
+        </select>
+        <select id="custHatchFilter" onchange="renderCustomerList()">
+          <option value="">All Hatcheries</option>
+        </select>
+        <select id="custSort" onchange="renderCustomerList()">
+          <option value="total">Sort: Lifetime volume</option>
+          <option value="recent">Sort: Most recent order</option>
+          <option value="name">Sort: Name A→Z</option>
+        </select>
+        <button class="btn-secondary" onclick="loadCustomerList()">🔄</button>
+      </div>
+      <div id="custGrid" class="cust-grid"><div style="padding:30px;color:var(--muted)">Loading customers…</div></div>
+    </div>
+
+    <!-- ════════════ CUSTOMER PROFILE TAB ════════════ -->
+    <div id="tab-customer-profile" class="hidden">
+      <button class="cust-back-btn" onclick="switchTab('customers')">← Back to Customers</button>
+      <div class="cust-header-card">
+        <div class="cust-avatar" id="cpAvatar">?</div>
+        <div class="cust-info">
+          <h1 id="cpName">— <span id="cpTags"></span></h1>
+          <div class="cmeta" id="cpMeta"></div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-secondary" onclick="exportCustomerExcel()">📥 Export Excel</button>
+        </div>
+      </div>
+      <div class="cust-kpi">
+        <div class="k"><div class="klbl">Lifetime Total</div><div class="kval" id="cpLifetime">—</div><div class="ksub">chicks delivered</div></div>
+        <div class="k g"><div class="klbl">This Month</div><div class="kval" id="cpMonth">—</div><div class="ksub" id="cpMonthSub">—</div></div>
+        <div class="k p"><div class="klbl">Avg Order Size</div><div class="kval" id="cpAvg">—</div><div class="ksub">chicks per delivery</div></div>
+        <div class="k o"><div class="klbl">Last Order</div><div class="kval" id="cpLast">—</div><div class="ksub" id="cpLastSub">—</div></div>
+        <div class="k r"><div class="klbl">%DOA (12W)</div><div class="kval" id="cpDoa">—</div><div class="ksub">in-transit mortality</div></div>
+      </div>
+      <div class="cust-row">
+        <div class="cust-pane">
+          <h3>📈 Order Timeline — Weekly (Last 24 Weeks)</h3>
+          <div class="cust-chart"><canvas id="cpTimeline"></canvas></div>
+        </div>
+        <div class="cust-pane">
+          <h3>🔮 Next Order Prediction</h3>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Based on 60-day placement cycle</div>
+          <div class="next-order">
+            <div><div class="lbl2">Predicted Window</div><div class="ndate" id="cpNextDate">—</div></div>
+            <div style="text-align:right">Estimated<br><b id="cpNextQty">—</b><br>chicks</div>
+          </div>
+          <div id="cpNextWhy" style="margin-top:12px;font-size:12px;color:#475569"></div>
+        </div>
+      </div>
+      <div class="cust-row3">
+        <div class="cust-pane">
+          <h3>🏭 Hatchery Mix</h3>
+          <div class="cust-donut"><canvas id="cpHatchery"></canvas></div>
+        </div>
+        <div class="cust-pane">
+          <h3>🧬 Breed Preference</h3>
+          <div id="cpBreeds"></div>
+        </div>
+        <div class="cust-pane">
+          <h3>🏭 Delivery by Hatchery</h3>
+          <div style="max-height:260px;overflow:auto">
+            <table class="cust-table" id="cpHatchTable">
+              <thead><tr><th>Hatchery</th><th class="num">Trips</th><th class="num">Chicks</th><th class="num">%</th><th>Last</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="cust-pane">
+        <h3>📋 Transaction History</h3>
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <input id="cpTrxSearch" placeholder="🔍 Search date, hatchery, breed..." style="flex:1;min-width:200px;padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px" oninput="renderCustomerTransactions()"/>
+          <select id="cpTrxHatch" style="padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:#fff" onchange="renderCustomerTransactions()">
+            <option value="">All Hatcheries</option>
+          </select>
+          <select id="cpTrxRange" style="padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:#fff" onchange="renderCustomerTransactions()">
+            <option value="12w">Last 12 weeks</option>
+            <option value="3m">Last 3 months</option>
+            <option value="1y">Last 1 year</option>
+            <option value="all" selected>All time</option>
+          </select>
+        </div>
+        <div style="max-height:460px;overflow:auto">
+          <table class="cust-table">
+            <thead><tr><th>Date</th><th>Wk</th><th>Hatchery</th><th>Breed</th><th>Type</th><th class="num">Ordered</th><th class="num">Actual</th><th class="num">Diff</th><th class="num">DOA%</th></tr></thead>
+            <tbody id="cpTrxBody"></tbody>
+          </table>
+        </div>
+        <div id="cpTrxCount" style="text-align:center;padding:10px;color:#94a3b8;font-size:12px"></div>
       </div>
     </div>
 
@@ -2027,11 +2187,12 @@ function subscribeRealtime(){
 function switchTab(name){
   localStorage.setItem('DOC_LAST_TAB', name);
   document.querySelectorAll('.nav-item,.tab,.bnav-item').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
-  ['dashboard','entry','summary','forecast','transport','admin'].forEach(t=>document.getElementById('tab-'+t)?.classList.toggle('hidden',t!==name));
+  ['dashboard','entry','summary','forecast','transport','customers','customer-profile','admin'].forEach(t=>document.getElementById('tab-'+t)?.classList.toggle('hidden',t!==name));
   if(name==='transport') loadTransportReport();
   if(name==='forecast') renderForecast();
   if(name==='admin' && hasPermission('view_admin_tab')) { loadActivityLog(); loadNotificationSettings(); }
   if(name==='dashboard') renderDashboard();
+  if(name==='customers') loadCustomerList();
   if(window.innerWidth<=768) closeSidebar();
 }
 function populateWeekFilters(){
@@ -4960,6 +5121,345 @@ document.addEventListener('click', e => {
 });
 
 init();
+
+
+/* ════════════════════════════════════════════════════════════════════
+   CUSTOMERS MODULE — Customer list + per-customer profile page.
+   Reads from in-memory `allRecords` (already synced via realtime).
+   Uses existing: HATCHERIES, hasPermission, isHatcheryAllowed,
+                  currentLang, Chart (chart.js), XLSX.
+   ════════════════════════════════════════════════════════════════════ */
+let CP_CURRENT = null, CP_RECORDS = null;
+const CP_CHARTS = {timeline:null, hatchery:null};
+
+function _cpFmt(n){ return Number(n||0).toLocaleString('en-US'); }
+function _cpInit(name){
+  return (name||'?').split(/\s+/).map(w=>w[0]||'').slice(0,2).join('').toUpperCase() || '?';
+}
+function _cpTotalOrd(r){ return (Number(r.m_ordered||0)+Number(r.f_ordered||0)+Number(r.u_ordered||0)) || Number(r.total_ordered||0); }
+function _cpTotalAct(r){ return (Number(r.m_actual||0)+Number(r.f_actual||0)+Number(r.u_actual||0)) || Number(r.total_actual||0); }
+function _cpIsoWeek(d){
+  const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  const n=(t.getUTCDay()+6)%7; t.setUTCDate(t.getUTCDate()-n+3);
+  const f=new Date(Date.UTC(t.getUTCFullYear(),0,4));
+  return 1+Math.round((t-f)/604800000);
+}
+
+/* ── Aggregate per-customer from allRecords (filtered by allowed hatcheries) ── */
+function _cpAggregate(){
+  const map = new Map();
+  for (const r of (window.allRecords || [])) {
+    if (!r || !r.customer_name) continue;
+    if (!isHatcheryAllowed(r.hatchery)) continue;
+    const name = r.customer_name.trim();
+    if (!name) continue;
+    let a = map.get(name);
+    if (!a) { a = {name, type:r.customer_type||'—', total:0, ordered:0, trips:0, lastDate:null, lastQty:0, hatcheries:new Set(), records:[]}; map.set(name, a); }
+    const act = _cpTotalAct(r);
+    a.total += act;
+    a.ordered += _cpTotalOrd(r);
+    a.trips++;
+    a.records.push(r);
+    a.hatcheries.add(r.hatchery);
+    const d = r.record_date;
+    if (d && (!a.lastDate || d > a.lastDate)) { a.lastDate = d; a.lastQty = act; a.lastHatchery = r.hatchery; }
+  }
+  return Array.from(map.values());
+}
+
+/* ── Load list ── */
+function loadCustomerList(){
+  // populate hatchery filter
+  const sel = document.getElementById('custHatchFilter');
+  if (sel && sel.options.length <= 1) {
+    const allowed = (currentProfile?.permissions?.allowed_hatcheries)||[];
+    const list = (allowed && allowed.length) ? allowed : (window.HATCHERIES||[]);
+    sel.innerHTML = '<option value="">All Hatcheries</option>' + list.map(h=>`<option>${h}</option>`).join('');
+  }
+  renderCustomerList();
+}
+
+function renderCustomerList(){
+  const all = _cpAggregate();
+  const q = (document.getElementById('custSearch')?.value||'').toLowerCase().trim();
+  const typeF = document.getElementById('custTypeFilter')?.value||'';
+  const hatchF = document.getElementById('custHatchFilter')?.value||'';
+  const sort = document.getElementById('custSort')?.value||'total';
+  let list = all.filter(c =>
+    (!q || c.name.toLowerCase().includes(q)) &&
+    (!typeF || c.type===typeF) &&
+    (!hatchF || c.hatcheries.has(hatchF))
+  );
+  if (sort==='total')  list.sort((a,b)=>b.total-a.total);
+  if (sort==='recent') list.sort((a,b)=>(b.lastDate||'').localeCompare(a.lastDate||''));
+  if (sort==='name')   list.sort((a,b)=>a.name.localeCompare(b.name));
+  const grid = document.getElementById('custGrid');
+  if (!grid) return;
+  if (!list.length) { grid.innerHTML = '<div style="padding:30px;color:#94a3b8">No customers found.</div>'; return; }
+  grid.innerHTML = list.map(c => {
+    const days = c.lastDate ? Math.floor((Date.now()-new Date(c.lastDate).getTime())/86400000) : null;
+    let tag = '';
+    if (c.total > 1_000_000) tag = '<span class="cust-tag vip">⭐ VIP</span>';
+    else if (days!=null && days < 30) tag = '<span class="cust-tag active">● Active</span>';
+    else if (days!=null && days > 90) tag = '<span class="cust-tag risk">⚠ Dormant</span>';
+    const safeName = c.name.replace(/"/g,'&quot;').replace(/'/g,"\\'");
+    return `<div class="cust-card" onclick="openCustomer('${safeName}')">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+        <div class="cust-avatar" style="width:40px;height:40px;font-size:14px">${_cpInit(c.name)}</div>
+        <div style="flex:1;min-width:0">
+          <h4>${c.name}</h4>
+          <div class="cmeta">${c.type} ${tag}</div>
+        </div>
+      </div>
+      <div class="cnum">${_cpFmt(c.total)}</div>
+      <div class="csub">${c.trips} trips · ${c.hatcheries.size} hatchery · last ${days!=null?days+'d ago':'—'}</div>
+    </div>`;
+  }).join('');
+  // show count in label
+  const counter = document.getElementById('custGrid');
+  if (counter) counter.setAttribute('data-count', list.length);
+}
+
+/* ── Open profile ── */
+function openCustomer(name){
+  CP_CURRENT = name;
+  switchTab('customer-profile');
+  const all = _cpAggregate();
+  const c = all.find(x => x.name === name);
+  if (!c) return;
+  CP_RECORDS = c.records.slice().sort((a,b)=>(b.record_date||'').localeCompare(a.record_date||''));
+
+  // header
+  document.getElementById('cpAvatar').textContent = _cpInit(name);
+  const days = c.lastDate ? Math.floor((Date.now()-new Date(c.lastDate).getTime())/86400000) : null;
+  let tags = '';
+  if (c.total > 1_000_000) tags += '<span class="cust-tag vip">⭐ VIP</span>';
+  if (days!=null && days < 30) tags += '<span class="cust-tag active">● Active</span>';
+  else if (days!=null && days > 90) tags += '<span class="cust-tag risk">⚠ Dormant</span>';
+  document.getElementById('cpName').innerHTML = name + ' ' + tags;
+  const first = CP_RECORDS[CP_RECORDS.length-1]?.record_date || '—';
+  const code = CP_RECORDS.find(r=>r.customer_code)?.customer_code || '';
+  document.getElementById('cpMeta').innerHTML =
+    (code?`<span>🏷 ${code}</span>`:'') +
+    `<span>👤 ${c.type}</span><span>📊 ${c.trips} total trips</span><span>📅 Since ${first}</span>`;
+
+  // KPIs
+  document.getElementById('cpLifetime').textContent = _cpFmt(c.total);
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0,10);
+  const prevMonthStart = new Date(now.getFullYear(), now.getMonth()-1, 1).toISOString().slice(0,10);
+  const thisMonth = CP_RECORDS.filter(r=>r.record_date>=monthStart).reduce((s,r)=>s+_cpTotalAct(r),0);
+  const prevMonth = CP_RECORDS.filter(r=>r.record_date>=prevMonthStart && r.record_date<monthStart).reduce((s,r)=>s+_cpTotalAct(r),0);
+  const pct = prevMonth ? ((thisMonth-prevMonth)/prevMonth*100) : 0;
+  document.getElementById('cpMonth').textContent = _cpFmt(thisMonth);
+  document.getElementById('cpMonthSub').innerHTML = prevMonth
+    ? `${pct>=0?'▲':'▼'} ${Math.abs(pct).toFixed(1)}% vs last month`
+    : '—';
+  document.getElementById('cpAvg').textContent = c.trips ? _cpFmt(Math.round(c.total/c.trips)) : '—';
+  document.getElementById('cpLast').textContent = days!=null ? days+' d' : '—';
+  document.getElementById('cpLastSub').textContent = c.lastDate ? `${c.lastDate} · ${_cpFmt(c.lastQty)} chicks` : '—';
+  const d12 = new Date(now.getTime()-84*86400000).toISOString().slice(0,10);
+  const r12 = CP_RECORDS.filter(r=>r.record_date>=d12);
+  const tAct = r12.reduce((s,r)=>s+_cpTotalAct(r),0);
+  const tDoa = r12.reduce((s,r)=>s+Number(r.doa_count||0),0);
+  document.getElementById('cpDoa').textContent = tAct ? ((tDoa/tAct)*100).toFixed(2)+'%' : '0.00%';
+
+  _cpRenderTimeline();
+  _cpRenderHatchery(c);
+  _cpRenderBreed();
+  _cpRenderNextOrder();
+  renderCustomerTransactions();
+}
+
+function _cpRenderTimeline(){
+  const weeks = []; const now = new Date();
+  for (let i=23; i>=0; i--){
+    const d = new Date(now.getTime()-i*7*86400000);
+    const y = d.getFullYear(), w = _cpIsoWeek(d);
+    weeks.push({label:`W${w}`, key:`${y}-${String(w).padStart(2,'0')}`, ordered:0, actual:0});
+  }
+  const idx = Object.fromEntries(weeks.map((w,i)=>[w.key,i]));
+  for (const r of CP_RECORDS){
+    if (!r.record_date) continue;
+    const d = new Date(r.record_date);
+    const key = `${d.getFullYear()}-${String(_cpIsoWeek(d)).padStart(2,'0')}`;
+    const i = idx[key];
+    if (i == null) continue;
+    weeks[i].ordered += _cpTotalOrd(r);
+    weeks[i].actual  += _cpTotalAct(r);
+  }
+  if (CP_CHARTS.timeline) CP_CHARTS.timeline.destroy();
+  CP_CHARTS.timeline = new Chart(document.getElementById('cpTimeline'), {
+    type:'bar',
+    data:{labels:weeks.map(w=>w.label), datasets:[
+      {label:'Ordered', data:weeks.map(w=>w.ordered), backgroundColor:'#1d4ed8', borderRadius:3, barPercentage:.5, categoryPercentage:.8},
+      {label:'Actual',  data:weeks.map(w=>w.actual),  backgroundColor:'#16a34a', borderRadius:3, barPercentage:.5, categoryPercentage:.8},
+    ]},
+    options:{responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom'}, tooltip:{mode:'index', callbacks:{label:c=>c.dataset.label+': '+_cpFmt(c.raw)}}},
+      scales:{y:{beginAtZero:true, ticks:{callback:v=>_cpFmt(v)}, grid:{color:'#f1f5f9'}}, x:{grid:{display:false}}}
+    }
+  });
+}
+
+function _cpRenderHatchery(c){
+  const by = {}, last = {};
+  for (const r of CP_RECORDS){
+    const h = r.hatchery || '—';
+    if (!by[h]) by[h] = {trips:0, chicks:0};
+    by[h].trips++; by[h].chicks += _cpTotalAct(r);
+    if (!last[h] || (r.record_date||'') > last[h]) last[h] = r.record_date || '';
+  }
+  const colors = ['#1d4ed8','#7c3aed','#f59e0b','#14b8a6','#64748b','#dc2626'];
+  const labels = Object.keys(by);
+  const data = labels.map(h=>by[h].chicks);
+  if (CP_CHARTS.hatchery) CP_CHARTS.hatchery.destroy();
+  CP_CHARTS.hatchery = new Chart(document.getElementById('cpHatchery'), {
+    type:'doughnut',
+    data:{labels, datasets:[{data, backgroundColor:colors.slice(0,labels.length), borderWidth:2, borderColor:'#fff'}]},
+    options:{responsive:true, maintainAspectRatio:false, cutout:'62%',
+      plugins:{legend:{position:'bottom', labels:{boxWidth:10, font:{size:11}}},
+        tooltip:{callbacks:{label:x=>x.label+': '+_cpFmt(x.raw)}}}}
+  });
+  const total = data.reduce((a,b)=>a+b,0);
+  const tbody = document.querySelector('#cpHatchTable tbody');
+  tbody.innerHTML = labels.slice().sort((a,b)=>by[b].chicks-by[a].chicks).map(h =>
+    `<tr><td><b>${h}</b></td><td class="num">${by[h].trips}</td><td class="num">${_cpFmt(by[h].chicks)}</td>
+      <td class="num">${total?((by[h].chicks/total)*100).toFixed(1):0}%</td><td>${last[h]||'—'}</td></tr>`
+  ).join('');
+  // populate transaction hatchery filter
+  const sel = document.getElementById('cpTrxHatch');
+  sel.innerHTML = '<option value="">All Hatcheries</option>' + labels.map(h=>`<option>${h}</option>`).join('');
+}
+
+function _cpRenderBreed(){
+  const by = {};
+  for (const r of CP_RECORDS){
+    const b = r.breed || '—';
+    by[b] = (by[b]||0) + _cpTotalAct(r);
+  }
+  const total = Object.values(by).reduce((a,b)=>a+b,0);
+  const palettes = [['#8b5cf6','#7c3aed'],['#ec4899','#be185d'],['#14b8a6','#0f766e'],['#64748b','#334155']];
+  const sorted = Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('cpBreeds').innerHTML = sorted.map(([b,v],i)=>{
+    const pct = total ? (v/total*100) : 0;
+    const [c1,c2] = palettes[i % palettes.length];
+    return `<div class="breed-row">
+      <div class="bnm">${b}</div>
+      <div class="btrk"><div class="bfl" style="width:${pct}%;background:linear-gradient(90deg,${c1},${c2})"></div></div>
+      <div class="bpc">${_cpFmt(v)} · ${pct.toFixed(1)}%</div>
+    </div>`;
+  }).join('');
+}
+
+function _cpRenderNextOrder(){
+  const recent = CP_RECORDS.slice(0, 8);
+  if (!recent.length){
+    document.getElementById('cpNextDate').textContent = '—';
+    document.getElementById('cpNextQty').textContent = '—';
+    document.getElementById('cpNextWhy').textContent = 'Not enough history.';
+    return;
+  }
+  const predictions = recent.map(r => {
+    const d = new Date(r.record_date);
+    d.setDate(d.getDate()+60);
+    while (d.getDay()===0 || d.getDay()===6) d.setDate(d.getDate()+1);
+    return {date:d, qty:_cpTotalAct(r), src:r.record_date};
+  }).filter(p => p.date > new Date());
+  if (!predictions.length){
+    document.getElementById('cpNextDate').textContent = 'Awaiting new placement';
+    document.getElementById('cpNextQty').textContent = '—';
+    document.getElementById('cpNextWhy').textContent = 'All recent placements already matured.';
+    return;
+  }
+  predictions.sort((a,b)=>a.date-b.date);
+  const first = predictions[0];
+  const windowEnd = new Date(first.date.getTime()+6*86400000);
+  const inWindow = predictions.filter(p=>p.date<=windowEnd);
+  const avg = Math.round(inWindow.reduce((s,p)=>s+p.qty,0)/inWindow.length);
+  const fmtD = d => d.toLocaleDateString('en-US',{month:'short', day:'numeric'});
+  document.getElementById('cpNextDate').textContent = `${fmtD(first.date)} – ${fmtD(windowEnd)}`;
+  document.getElementById('cpNextQty').textContent = '~' + _cpFmt(avg);
+  document.getElementById('cpNextWhy').innerHTML =
+    `<b>Why?</b> Last placement on <b>${first.src}</b> → cycle +60 days.` +
+    (inWindow.length>1 ? ` Also ${inWindow.length-1} other placement${inWindow.length>2?'s':''} fall into this window.` : '');
+}
+
+function renderCustomerTransactions(){
+  if (!CP_RECORDS) return;
+  const q = (document.getElementById('cpTrxSearch')?.value||'').toLowerCase().trim();
+  const h = document.getElementById('cpTrxHatch')?.value||'';
+  const range = document.getElementById('cpTrxRange')?.value||'all';
+  let cutoff = null;
+  if (range==='12w') cutoff = new Date(Date.now()-84*86400000);
+  else if (range==='3m') cutoff = new Date(Date.now()-90*86400000);
+  else if (range==='1y') cutoff = new Date(Date.now()-365*86400000);
+  const cutStr = cutoff ? cutoff.toISOString().slice(0,10) : null;
+  const list = CP_RECORDS.filter(r =>
+    (!cutStr || (r.record_date||'')>=cutStr) &&
+    (!h || r.hatchery===h) &&
+    (!q || `${r.record_date||''} ${r.hatchery||''} ${r.breed||''} ${r.customer_type||''} ${r.external_source||''} ${r.notes||''}`.toLowerCase().includes(q))
+  );
+  const typeCls = {'Customer':'ctype-direct','Contract Farm':'ctype-contract','Company Farm':'ctype-company'};
+  const body = document.getElementById('cpTrxBody');
+  body.innerHTML = list.slice(0, 300).map(r => {
+    const ord = _cpTotalOrd(r), act = _cpTotalAct(r);
+    const diff = act - ord;
+    const dcls = diff>0 ? 'cust-diff-pos' : diff<0 ? 'cust-diff-neg' : '';
+    const sgn = diff>0 ? '+' : '';
+    const doaPct = act && r.doa_count ? ((r.doa_count/act)*100).toFixed(2)+'%' : '—';
+    return `<tr>
+      <td>${r.record_date||''}</td><td>${r.week_no||''}</td>
+      <td>${r.hatchery||''}${r.external_source?' <small style="color:var(--muted)">('+r.external_source+')</small>':''}</td>
+      <td><span style="padding:2px 8px;background:#f1f5f9;border-radius:10px;font-size:10px;font-weight:600;color:#475569">${r.breed||'—'}</span></td>
+      <td><span class="${typeCls[r.customer_type]||''}">${r.customer_type||'—'}</span></td>
+      <td class="num">${_cpFmt(ord)}</td>
+      <td class="num">${_cpFmt(act)}</td>
+      <td class="num ${dcls}">${sgn}${_cpFmt(diff)}</td>
+      <td class="num">${doaPct}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('cpTrxCount').textContent =
+    `Showing ${Math.min(300, list.length)} of ${list.length} records` + (list.length>300 ? ' (first 300)' : '');
+}
+
+function exportCustomerExcel(){
+  if (!CP_RECORDS || !window.XLSX) { toast('XLSX library not loaded','error'); return; }
+  const rows = CP_RECORDS.map(r => ({
+    Date: r.record_date, Week: r.week_no, Hatchery: r.hatchery,
+    External_Source: r.external_source || '',
+    Customer_Type: r.customer_type, Customer_Code: r.customer_code || '',
+    Breed: r.breed,
+    M_Ordered: r.m_ordered||0, F_Ordered: r.f_ordered||0, U_Ordered: r.u_ordered||0, Total_Ordered: _cpTotalOrd(r),
+    M_Actual: r.m_actual||0, F_Actual: r.f_actual||0, U_Actual: r.u_actual||0, Total_Actual: _cpTotalAct(r),
+    Diff: _cpTotalAct(r) - _cpTotalOrd(r),
+    DOA: r.doa_count || 0,
+    Distance_km: r.distance_km || '',
+    Arrival_Time: r.arrival_time || '',
+    Notes: r.notes || '',
+  }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Transactions');
+  XLSX.writeFile(wb, `Customer_${CP_CURRENT.replace(/[^\w]+/g,'_')}_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+/* Realtime refresh: if customer tab is open when data changes, re-render */
+(function(){
+  const _origRender = window.renderDashboard;
+  // Hook into realtime subscription that already updates allRecords:
+  // we just re-render on any change via a small poll on allRecords length / mtime.
+  let _lastLen = -1;
+  setInterval(()=>{
+    const n = (window.allRecords||[]).length;
+    if (n !== _lastLen){
+      _lastLen = n;
+      const activeTab = document.querySelector('.nav-item.active')?.dataset.tab;
+      if (activeTab==='customers') renderCustomerList();
+      else if (activeTab==='customer-profile' && CP_CURRENT) openCustomer(CP_CURRENT);
+    }
+  }, 3000);
+})();
+
 </script>
 </body>
 </html>
