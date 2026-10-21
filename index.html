@@ -5148,7 +5148,7 @@ function _cpIsoWeek(d){
 /* ── Aggregate per-customer from allRecords (filtered by allowed hatcheries) ── */
 function _cpAggregate(){
   const map = new Map();
-  for (const r of (window.allRecords || [])) {
+  for (const r of (allRecords || [])) {
     if (!r || !r.customer_name) continue;
     if (!isHatcheryAllowed(r.hatchery)) continue;
     const name = r.customer_name.trim();
@@ -5173,12 +5173,12 @@ function loadCustomerList(){
   const sel = document.getElementById('custHatchFilter');
   if (sel && sel.options.length <= 1) {
     const allowed = (currentProfile?.permissions?.allowed_hatcheries)||[];
-    const list = (allowed && allowed.length) ? allowed : (window.HATCHERIES||[]);
+    const list = (allowed && allowed.length) ? allowed : (HATCHERIES||[]);
     sel.innerHTML = '<option value="">All Hatcheries</option>' + list.map(h=>`<option>${h}</option>`).join('');
   }
   renderCustomerList();
   // Debug — remove after confirming it works
-  console.log('[Customers] allRecords.length =', (window.allRecords||[]).length,
+  console.log('[Customers] allRecords.length =', (allRecords||[]).length,
               '| currentProfile set:', !!currentProfile,
               '| allowed_hatcheries:', currentProfile?.permissions?.allowed_hatcheries);
 }
@@ -5200,7 +5200,7 @@ function renderCustomerList(){
   const grid = document.getElementById('custGrid');
   if (!grid) return;
   if (!list.length) {
-    const loading = !(window.allRecords||[]).length;
+    const loading = !(allRecords||[]).length;
     grid.innerHTML = `<div style="padding:30px;color:#94a3b8">${loading ? '⏳ Loading data... (allRecords not yet synced from Supabase)' : 'No customers found.'}</div>`;
     if (loading) { setTimeout(()=>renderCustomerList(), 800); setTimeout(()=>renderCustomerList(), 2500); setTimeout(()=>renderCustomerList(), 5000); }
     return;
@@ -5458,7 +5458,7 @@ function exportCustomerExcel(){
   // Start at -1 so the first non-zero load triggers a render.
   let _lastLen = -1;
   function _tick(){
-    const n = (window.allRecords||[]).length;
+    const n = (allRecords||[]).length;
     if (n !== _lastLen){
       _lastLen = n;
       // Detect active tab from either sidebar or bottom nav
