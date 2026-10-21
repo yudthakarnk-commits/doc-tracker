@@ -5177,6 +5177,10 @@ function loadCustomerList(){
     sel.innerHTML = '<option value="">All Hatcheries</option>' + list.map(h=>`<option>${h}</option>`).join('');
   }
   renderCustomerList();
+  // Debug — remove after confirming it works
+  console.log('[Customers] allRecords.length =', (window.allRecords||[]).length,
+              '| currentProfile set:', !!currentProfile,
+              '| allowed_hatcheries:', currentProfile?.permissions?.allowed_hatcheries);
 }
 
 function renderCustomerList(){
@@ -5195,7 +5199,12 @@ function renderCustomerList(){
   if (sort==='name')   list.sort((a,b)=>a.name.localeCompare(b.name));
   const grid = document.getElementById('custGrid');
   if (!grid) return;
-  if (!list.length) { grid.innerHTML = '<div style="padding:30px;color:#94a3b8">No customers found.</div>'; return; }
+  if (!list.length) {
+    const loading = !(window.allRecords||[]).length;
+    grid.innerHTML = `<div style="padding:30px;color:#94a3b8">${loading ? '⏳ Loading data... (allRecords not yet synced from Supabase)' : 'No customers found.'}</div>`;
+    if (loading) { setTimeout(()=>renderCustomerList(), 800); setTimeout(()=>renderCustomerList(), 2500); setTimeout(()=>renderCustomerList(), 5000); }
+    return;
+  }
   grid.innerHTML = list.map(c => {
     const days = c.lastDate ? Math.floor((Date.now()-new Date(c.lastDate).getTime())/86400000) : null;
     let tag = '';
@@ -5445,19 +5454,22 @@ function exportCustomerExcel(){
 
 /* Realtime refresh: if customer tab is open when data changes, re-render */
 (function(){
-  const _origRender = window.renderDashboard;
-  // Hook into realtime subscription that already updates allRecords:
-  // we just re-render on any change via a small poll on allRecords length / mtime.
+  // Track length so we re-render whenever allRecords grows/shrinks.
+  // Start at -1 so the first non-zero load triggers a render.
   let _lastLen = -1;
-  setInterval(()=>{
+  function _tick(){
     const n = (window.allRecords||[]).length;
     if (n !== _lastLen){
       _lastLen = n;
-      const activeTab = document.querySelector('.nav-item.active')?.dataset.tab;
-      if (activeTab==='customers') renderCustomerList();
-      else if (activeTab==='customer-profile' && CP_CURRENT) openCustomer(CP_CURRENT);
+      // Detect active tab from either sidebar or bottom nav
+      const active = document.querySelector('[data-tab].active[data-tab]')?.dataset.tab
+                  || document.querySelector('.nav-item.active')?.dataset.tab
+                  || document.querySelector('.bnav-item.active')?.dataset.tab;
+      if (active==='customers') renderCustomerList();
+      else if (active==='customer-profile' && CP_CURRENT) openCustomer(CP_CURRENT);
     }
-  }, 3000);
+  }
+  setInterval(_tick, 1500);
 })();
 
 </script>
