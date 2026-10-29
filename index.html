@@ -646,7 +646,9 @@
     </div><!-- /#tab-dashboard -->
 
     <div id="tab-entry" class="hidden">
-      <div class="entry-sticky">
+      <!-- KPI cards scroll away: they are a summary, not something needed while
+           reading rows. Pinning them too took 399px of the screen and left about
+           265px for the table, which is what pushed the column headers out of view. -->
       <div class="kpi-grid">
         <div class="kpi"><div class="kpi-label" data-i18n="kpiTotal">รายการทั้งหมด</div><div class="kpi-value kpi-blue" id="kTotal">0</div></div>
         <div class="kpi"><div class="kpi-label" data-i18n="kpiOrdered">ยอดสั่ง (ตัว)</div><div class="kpi-value kpi-blue" id="kOrdered">0</div></div>
@@ -654,6 +656,7 @@
         <div class="kpi"><div class="kpi-label" data-i18n="kpiDiff">ส่วนต่าง</div><div class="kpi-value kpi-orange" id="kDiff">0</div></div>
         <div class="kpi"><div class="kpi-label" data-i18n="kpiDiffPct">% ส่วนต่าง</div><div class="kpi-value kpi-orange" id="kDiffPct">0%</div></div>
       </div>
+      <div class="entry-sticky">
       <div class="toolbar">
         <select id="fWeek" onchange="renderEntry()"><option value="" data-i18n="allWeeks">สัปดาห์ทั้งหมด</option></select>
         <select id="fHatchery" onchange="renderEntry()"><option value="" data-i18n="allHatcheries">โรงฟักทั้งหมด</option><option>Chengkau</option><option>Kluang</option><option>K.Kangsar</option><option>Sg. Sayong</option><option>Kota</option><option>External</option></select>
@@ -2193,8 +2196,29 @@ function switchTab(name){
   if(name==='admin' && hasPermission('view_admin_tab')) { loadActivityLog(); loadNotificationSettings(); }
   if(name==='dashboard') renderDashboard();
   if(name==='customers') loadCustomerList();
+  if(name==='entry') sizeEntryTable();
   if(window.innerWidth<=768) closeSidebar();
 }
+
+// Keep the Order Entry table box ending at the bottom of the viewport. The column
+// headers are sticky inside that box, so if the box ran longer the page would
+// scroll it — headers and all — up under the pinned toolbar, which is the bug this
+// fixes. Measured rather than hardcoded because the toolbar changes height as it
+// wraps at different widths.
+function sizeEntryTable(){
+  const wrap=document.querySelector('#tab-entry .table-wrap');
+  if(!wrap) return;
+  if(window.innerWidth<=768){wrap.style.maxHeight='';return;}   // mobile keeps the stylesheet's value
+  const main=document.getElementById('mainContent');
+  const sticky=document.querySelector('#tab-entry .entry-sticky');
+  const header=wrap.previousElementSibling;                      // .card-header
+  const avail=(main?main.clientHeight:window.innerHeight)
+    -(sticky?sticky.offsetHeight:0)
+    -(header?header.offsetHeight:0)
+    -28;                                                         // card margin + breathing room
+  wrap.style.maxHeight=Math.max(260,avail)+'px';
+}
+window.addEventListener('resize',()=>{if(!document.getElementById('tab-entry')?.classList.contains('hidden'))sizeEntryTable();});
 function populateWeekFilters(){
   // Sort by most-recent actual date per week — handles year boundary (week 27/2026 > week 52/2025)
   const weekLatestDate={};
@@ -2255,6 +2279,7 @@ function renderEntry(){
       <td>${can?`<button class="table-action" onclick="openEditModal('${r.id}')">✏️</button>`:''}</td>
     </tr>`;
   }).join('');
+  sizeEntryTable();
 }
 
 function openAddModal(){
