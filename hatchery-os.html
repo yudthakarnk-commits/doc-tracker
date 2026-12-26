@@ -337,7 +337,11 @@ function render(){
       // second login is needed.
       '<div class="nav-group"><div class="nav-label">Downstream</div>'+
       '<a class="ni" href="./index.html" style="text-decoration:none">'+ic('truck',13)+'DOC Tracker'+
-      '<span style="margin-left:auto;font-size:10px;color:var(--t3)">↗</span></a></div>'+
+      '<span style="margin-left:auto;font-size:10px;color:var(--t3)">↗</span></a>'+
+      // Still on the staging Supabase project — a real login will not work there
+      // until the Phase 5 cutover, so the nav says so before anyone clicks.
+      '<a class="ni" href="./doc-booking.html" style="text-decoration:none" title="ยังอยู่บนระบบทดสอบ ใช้บัญชีจริงเข้าไม่ได้">'+ic('doc',13)+'DOC Booking'+
+      '<span style="margin-left:auto;font-size:9px;font-weight:700;color:#e3b341;background:var(--aml);padding:1px 5px;border-radius:999px">ทดสอบ</span></a></div>'+
       '</nav>'+
     '<div class="sb-foot"><div class="sb-stat">'+FARMS.length+' Farms · '+HN.length+' Hatcheries<br>Stock: <b class="tg">'+fN(totalStock)+' HE</b><br>Hatching: <b class="ta">'+hatchingSoon+' batches</b></div>'+
     '<div class="ubar"><div class="av" style="background:var(--grl);color:var(--gr)">'+((state.user.email||'?')[0].toUpperCase())+'</div><div style="flex:1;min-width:0;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t2)">'+esc(state.user.email)+'</div><button class="btn bsec bsm" onclick="doLogout()">'+ic('out',11)+'</button></div></div>'+

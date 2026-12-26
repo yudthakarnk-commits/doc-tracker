@@ -285,7 +285,11 @@
   .entry-sticky{position:sticky;top:-20px;z-index:25;background:var(--bg);padding-top:20px;margin-top:-20px;box-shadow:0 10px 14px -12px rgba(16,24,40,.18)}
   @media(max-width:768px){.entry-sticky{position:static;padding-top:0;margin-top:0;box-shadow:none}}
   /* ── Mobile Bottom Navigation (replaces sidebar on small screens) ── */
-  .bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:60;background:#fff;border-top:1.5px solid #dde3ea;box-shadow:0 -6px 20px rgba(16,24,40,.12);justify-content:space-around;align-items:stretch;padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
+  .bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:60;background:#fff;border-top:1.5px solid #dde3ea;box-shadow:0 -6px 20px rgba(16,24,40,.12);justify-content:flex-start;align-items:stretch;padding:7px 4px calc(7px + env(safe-area-inset-bottom));overflow-x:auto;scrollbar-width:none}
+  .bottom-nav::-webkit-scrollbar{display:none}
+  /* The bar scrolls sideways: at 375px the items are already wider than it fits,
+     so without this the last ones are unreachable. */
+  .bnav-item{flex:0 0 auto}
   .bnav-item{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:600;color:#8a94a3;padding:5px 10px;border-radius:12px;font-family:inherit;min-width:56px;transition:all .15s;cursor:pointer}
   .bnav-icon{font-size:20px;line-height:1.2;filter:grayscale(.4);transition:filter .15s}
   .bnav-item.active{color:var(--primary);background:var(--primary-tint)}
@@ -505,6 +509,7 @@
     <button class="bnav-item" data-tab="customers" onclick="switchTab('customers')"><span class="bnav-icon">👥</span><span>Customers</span></button>
     <!-- Upstream app — the sidebar is hidden at this width, so it needs its own entry here -->
     <a class="bnav-item" href="./hatchery-os.html" style="text-decoration:none"><span class="bnav-icon">🥚</span><span>Hatchery</span></a>
+    <a class="bnav-item" href="./doc-booking.html" style="text-decoration:none" title="ยังอยู่บนระบบทดสอบ"><span class="bnav-icon">📝</span><span>Booking<span style="color:#b45309">·ทดสอบ</span></span></a>
     <button class="bnav-item hidden" data-tab="admin" id="adminTabMobile" onclick="switchTab('admin')"><span class="bnav-icon">⚙️</span><span>Admin</span></button>
   </nav>
 
@@ -521,6 +526,12 @@
       <!-- Upstream: same origin, so the Supabase session carries over — no second login. -->
       <div class="sidebar-section-label">Upstream</div>
       <a class="nav-item" href="./hatchery-os.html" title="HatcheryOS — egg supply, cool room, incubation" style="text-decoration:none"><span class="nav-icon">🥚</span><span class="nav-label">HatcheryOS</span></a>
+      <!-- Booking comes before an order exists, so it sits in its own group rather
+           than under Upstream, which is about egg production. -->
+      <div class="sidebar-section-label">Sales</div>
+      <!-- Marked: this page runs on the staging Supabase project, so a real login
+           will not work there until the Phase 5 cutover. -->
+      <a class="nav-item" href="./doc-booking.html" title="DOC Booking — customer bookings, approval and allocation (ยังอยู่บนระบบทดสอบ ใช้บัญชีจริงเข้าไม่ได้)" style="text-decoration:none"><span class="nav-icon">📝</span><span class="nav-label">DOC Booking <span style="font-size:9px;font-weight:700;color:#b45309;background:#fef3c7;padding:1px 5px;border-radius:999px;vertical-align:middle">ทดสอบ</span></span></a>
     </nav>
 
     <div class="main-content" id="mainContent">
