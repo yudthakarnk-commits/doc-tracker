@@ -261,7 +261,7 @@ function toast(msg,type='success'){const w=document.getElementById('toastWrap');
 // ── State ──
 let state={
   user:null,page:'db',loading:false,
-  lots:[],settings:[],farmPlans:[],docTargets:[],customers:[],eggSales:[],farmHouses:[],
+  lots:[],settings:[],farmPlans:[],docTargets:[],customers:[],eggSales:[],farmHouses:[],role:null,
   sortLots:{col:'recv_date',dir:-1},
   sortSett:{col:'hatch_date',dir:1},
   sortCool:{col:'recv_date',dir:-1},
@@ -276,7 +276,11 @@ function thS(key,col,label){const s=state[key];return '<th class="sortable'+(s.c
 // ── Supabase ──
 async function initSupabase(){sb=supabase.createClient(SB_URL,SB_KEY);const{data:{session}}=await sb.auth.getSession();if(session)await afterLogin(session.user);else showLogin();}
 async function afterLogin(user){setState({user,loading:true});await loadAll();setState({loading:false});sb.channel('h-os').on('postgres_changes',{event:'*',schema:'public',table:'egg_lots'},()=>loadLots()).on('postgres_changes',{event:'*',schema:'public',table:'egg_settings'},()=>loadSettings()).on('postgres_changes',{event:'*',schema:'public',table:'farm_egg_plan'},()=>loadFarmPlans()).on('postgres_changes',{event:'*',schema:'public',table:'doc_targets'},()=>loadDocTargets()).on('postgres_changes',{event:'*',schema:'public',table:'egg_sales'},()=>loadEggSales()).on('postgres_changes',{event:'*',schema:'public',table:'farm_houses'},()=>loadFarmHouses()).subscribe();}
-async function loadAll(){await Promise.all([loadLots(),loadSettings(),loadFarmPlans(),loadDocTargets(),loadCustomers(),loadEggSales(),loadFarmHouses()]);}
+async function loadAll(){await Promise.all([loadLots(),loadSettings(),loadFarmPlans(),loadDocTargets(),loadCustomers(),loadEggSales(),loadFarmHouses(),loadMyRole()]);}
+// HatcheryOS has no permission system of its own; this reads the one role DOC
+// Tracker already keeps in profiles, only to decide whether the DOC Booking link
+// shows. A failure leaves role null, which hides the link — the safe direction.
+async function loadMyRole(){try{const{data,error}=await sb.from('profiles').select('role').eq('id',state.user.id).single();if(!error)setState({role:data?.role||null});}catch(e){}}
 // Customer reference is DOC Tracker's own table — same names, types and codes, so an
 // allocation made here lands in DOC Tracker without any translation.
 async function loadCustomers(){try{const{data,error}=await sb.from('customers').select('customer_name,customer_type,customer_code').order('customer_name',{ascending:true});if(!error)setState({customers:data||[]});}catch(e){}}
@@ -301,7 +305,7 @@ async function loadDocTargets(){try{const{data,error}=await sb.from('doc_targets
 
 function showLogin(){document.getElementById('root').innerHTML=renderLogin();document.getElementById('loginPw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});}
 async function doLogin(){const em=document.getElementById('loginEmail').value.trim(),pw=document.getElementById('loginPw').value,err=document.getElementById('loginErr');err.style.display='none';if(!em||!pw){err.textContent='Please enter email and password.';err.style.display='flex';return;}const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error){err.textContent=error.message;err.style.display='flex';return;}await afterLogin(data.user);}
-async function doLogout(){await sb.auth.signOut();setState({user:null,lots:[],settings:[],farmPlans:[],docTargets:[],customers:[],eggSales:[],farmHouses:[]});showLogin();}
+async function doLogout(){await sb.auth.signOut();setState({user:null,role:null,lots:[],settings:[],farmPlans:[],docTargets:[],customers:[],eggSales:[],farmHouses:[]});showLogin();}
 
 // ── Icons ──
 function ic(n,s=14,col=''){col=col||'currentColor';
@@ -338,10 +342,12 @@ function render(){
       '<div class="nav-group"><div class="nav-label">Downstream</div>'+
       '<a class="ni" href="./index.html" style="text-decoration:none">'+ic('truck',13)+'DOC Tracker'+
       '<span style="margin-left:auto;font-size:10px;color:var(--t3)">↗</span></a>'+
-      // Still on the staging Supabase project — a real login will not work there
-      // until the Phase 5 cutover, so the nav says so before anyone clicks.
-      '<a class="ni" href="./doc-booking.html" style="text-decoration:none" title="ยังอยู่บนระบบทดสอบ ใช้บัญชีจริงเข้าไม่ได้">'+ic('doc',13)+'DOC Booking'+
-      '<span style="margin-left:auto;font-size:9px;font-weight:700;color:#e3b341;background:var(--aml);padding:1px 5px;border-radius:999px">ทดสอบ</span></a></div>'+
+      // Admins only: the page still runs on the staging Supabase project, so a real
+      // login cannot get in until the Phase 5 cutover. Marked ทดสอบ even for them.
+      (state.role==='admin'
+        ? '<a class="ni" href="./doc-booking.html" style="text-decoration:none" title="ยังอยู่บนระบบทดสอบ ใช้บัญชีจริงเข้าไม่ได้">'+ic('doc',13)+'DOC Booking'+
+          '<span style="margin-left:auto;font-size:9px;font-weight:700;color:#e3b341;background:var(--aml);padding:1px 5px;border-radius:999px">ทดสอบ</span></a>'
+        : '')+'</div>'+
       '</nav>'+
     '<div class="sb-foot"><div class="sb-stat">'+FARMS.length+' Farms · '+HN.length+' Hatcheries<br>Stock: <b class="tg">'+fN(totalStock)+' HE</b><br>Hatching: <b class="ta">'+hatchingSoon+' batches</b></div>'+
     '<div class="ubar"><div class="av" style="background:var(--grl);color:var(--gr)">'+((state.user.email||'?')[0].toUpperCase())+'</div><div style="flex:1;min-width:0;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t2)">'+esc(state.user.email)+'</div><button class="btn bsec bsm" onclick="doLogout()">'+ic('out',11)+'</button></div></div>'+
