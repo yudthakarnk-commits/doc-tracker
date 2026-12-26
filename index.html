@@ -2827,6 +2827,13 @@ function weekKeyLabel(k){const p=String(k).split('-');return 'Week '+p[1]+' / '+
 function weekKeyNo(k){return String(k).split('-')[1];}
 function weekKeyYear(k){return Number(String(k).split('-')[0]);}
 function weekKeyNow(){const n=new Date();return getISOWeekYear(n)+'-'+getISOWeek(n);}
+// The week after a key, stepped through the calendar so it rolls into the next
+// year properly: 2026-52 is followed by 2027-1, not 2026-53.
+function nextWeekKey(k){
+  const [y,m,d]=mondayOfISOWeek(weekKeyYear(k),Number(weekKeyNo(k))).split('-').map(Number);
+  const n=new Date(y,m-1,d+7);
+  return getISOWeekYear(n)+'-'+getISOWeek(n);
+}
 // Week keys present in the records, most recent first.
 function weekKeysByRecency(){
   const latest={};
@@ -3945,8 +3952,8 @@ function renderAdvancedKPIs() {
       const avg = Math.round(last4.reduce((s, w) => s + wTot[w].a, 0) / last4.length);
       const vsLast = avg - cv;
       const vsLastPct = cv ? (vsLast / cv * 100) : null;
-      setAdvKPI('kpiForecast', `Next W${cw + 1} (MA${last4.length})`, avg.toLocaleString(), vsLastPct,
-        `Based on W${last4[last4.length-1]}–W${last4[0]}`);
+      setAdvKPI('kpiForecast', `Next W${weekKeyNo(nextWeekKey(cw))} (MA${last4.length})`, avg.toLocaleString(), vsLastPct,
+        `Based on W${weekKeyNo(last4[last4.length-1])}–W${weekKeyNo(last4[0])}`);
     } else {
       setAdvKPI('kpiForecast', 'Need ≥ 2 weeks data', '—', null, 'Not enough data');
     }
