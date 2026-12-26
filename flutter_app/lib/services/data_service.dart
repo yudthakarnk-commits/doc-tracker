@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../config.dart';
 import '../models/doc_record.dart';
+import '../week.dart' as week_list;
 
 /// Loads and caches doc_records; notifies listeners on changes.
 class DataService extends ChangeNotifier {
@@ -168,16 +169,5 @@ class DataService extends ChangeNotifier {
   }
 
   /// Distinct week numbers sorted by most recent record date.
-  List<int> weeksByRecency() {
-    final latest = <int, String>{};
-    for (final r in records) {
-      if (r.recordDate.isEmpty) continue;
-      if ((latest[r.weekNo] ?? '').compareTo(r.recordDate) < 0) {
-        latest[r.weekNo] = r.recordDate;
-      }
-    }
-    final weeks = latest.keys.toList()
-      ..sort((a, b) => (latest[b] ?? '').compareTo(latest[a] ?? ''));
-    return weeks;
-  }
+  List<int> weeksByRecency() => week_list.weeksByRecency(records);
 }
