@@ -2157,7 +2157,8 @@ async function checkTargetShortfall() {
   const today = new Date(); const wk = String(getISOWeek(today));
   const dedupeKey = `notif_shortfall_${wk}_${today.toISOString().slice(0,10)}`;
   if (localStorage.getItem(dedupeKey)) return;
-  const weekRows = allRecords.filter(r => String(r.week_no) === wk);
+  const thisWeek = weekKeyNow();
+  const weekRows = allRecords.filter(r => recWeekKey(r) === thisWeek);
   const weekTargets = allTargets.filter(t => matchesWeekTarget(t, wk, getISOWeekYear(today)));
   if (!weekTargets.length) return;
   const shortfalls = [];
@@ -2232,18 +2233,16 @@ function sizeEntryTable(){
 window.addEventListener('resize',()=>{if(!document.getElementById('tab-entry')?.classList.contains('hidden'))sizeEntryTable();});
 function populateWeekFilters(){
   // Sort by most-recent actual date per week — handles year boundary (week 27/2026 > week 52/2025)
-  const weekLatestDate={};
-  allRecords.forEach(r=>{if(r.record_date&&r.week_no!=null){if(!weekLatestDate[r.week_no]||r.record_date>weekLatestDate[r.week_no])weekLatestDate[r.week_no]=r.record_date;}});
-  const weeks=[...new Set(allRecords.map(r=>r.week_no).filter(w=>w!=null))]
-    .sort((a,b)=>(weekLatestDate[b]||'')>(weekLatestDate[a]||'')?1:-1);
+  const weeks=weekKeysByRecency();
   const fW=document.getElementById('fWeek'), sW=document.getElementById('sumWeek');
   const prevFW=fW.value, prevSW=sW.value;
-  fW.innerHTML=`<option value="">${t('allWeeks')}</option>`+weeks.map(w=>`<option value="${w}">Week ${w}</option>`).join('');
-  sW.innerHTML=weeks.map(w=>`<option value="${w}">Week ${w}</option>`).join('');
-  if(weeks.includes(parseInt(prevFW))) fW.value=prevFW;
+  const wkOpts=weeks.map(k=>`<option value="${k}">${weekKeyLabel(k)}</option>`).join('');
+  fW.innerHTML=`<option value="">${t('allWeeks')}</option>`+wkOpts;
+  sW.innerHTML=wkOpts;
+  if(weeks.includes(prevFW)) fW.value=prevFW;
   // Default sumWeek to current ISO week; fallback to most recent in data
-  if(weeks.includes(parseInt(prevSW))){sW.value=prevSW;}
-  else{const curWk=getISOWeek(new Date());sW.value=weeks.includes(curWk)?String(curWk):(weeks.length?String(weeks[0]):'');}
+  if(weeks.includes(prevSW)){sW.value=prevSW;}
+  else{const cur=weekKeyNow();sW.value=weeks.includes(cur)?cur:(weeks.length?weeks[0]:'');}
   // Populate month selector with year-months present in data
   const MNAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
   const months=[...new Set(allRecords.map(r=>r.record_date?.slice(0,7)).filter(Boolean))].sort().reverse();
@@ -2254,7 +2253,7 @@ function populateWeekFilters(){
 function renderEntry(){
   const fw=document.getElementById('fWeek').value, fh=document.getElementById('fHatchery').value, fc=document.getElementById('fCType').value, fb=document.getElementById('fBreed').value, q=document.getElementById('fSearch').value.toLowerCase();
   const rows=allRecords.filter(r=>{
-    if(fw && String(r.week_no)!==fw) return false; if(fh && r.hatchery!==fh) return false; if(fc && r.customer_type!==fc) return false; if(fb && r.breed!==fb) return false;
+    if(fw && recWeekKey(r)!==fw) return false; if(fh && r.hatchery!==fh) return false; if(fc && r.customer_type!==fc) return false; if(fb && r.breed!==fb) return false;
     if(q && ![r.customer_name,r.truck_plate,r.hatchery,r.notes,r.record_date,r.do_number,r.external_source].some(f=>(f||'').toLowerCase().includes(q))) return false; return true;
   });
   const totOrd=rows.reduce((s,r)=>s+(r.total_ordered||0),0), totAct=rows.reduce((s,r)=>s+(r.total_actual||0),0);
@@ -2418,7 +2417,7 @@ function renderSummary(){
   const month=document.getElementById('sumMonth').value;
   const MNAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
   let rows=allRecords, scopeLabel='';
-  if(mode==='week'&&week){rows=rows.filter(r=>String(r.week_no)===week);scopeLabel=`Week ${week}`}
+  if(mode==='week'&&week){rows=rows.filter(r=>recWeekKey(r)===week);scopeLabel=weekKeyLabel(week)}
   else if(mode==='day'&&date){rows=rows.filter(r=>r.record_date===date);scopeLabel=date}
   else if(mode==='month'&&month){rows=rows.filter(r=>r.record_date?.slice(0,7)===month);const[y,m]=month.split('-');scopeLabel=`${MNAMES[+m-1]} ${y}`}
   document.getElementById('sumScopeLabel1').textContent='— '+scopeLabel; document.getElementById('sumScopeLabel2').textContent='— '+scopeLabel;
@@ -2427,13 +2426,13 @@ function renderSummary(){
   const buildPivot=(getValue)=>{const p={};CTYPES.forEach(c=>p[c]=Object.fromEntries(HATCHERIES.map(h=>[h,0])));rows.forEach(r=>{if(p[r.customer_type])p[r.customer_type][r.hatchery]+=getValue(r)||0});return p;};
   const planPivot=buildPivot(r=>r.total_ordered), actPivot=buildPivot(r=>r.total_actual);
   const actByType=Object.fromEntries(CTYPES.map(c=>[c,0])); rows.forEach(r=>{if(actByType[r.customer_type]!==undefined)actByType[r.customer_type]+=(r.total_actual||0);});
-  // The week picker is just a number, so take the year from the records on screen —
-  // that way the Target column always belongs to the same year as the data beside it.
-  const _wr=rows.find(r=>r.record_date);
-  const weekYear=mode==='week'?(_wr?isoWeekYearFromYMD(...String(_wr.record_date).split('-').map(Number)):curISOYear()):null;
-  const tgtByType=Object.fromEntries(CTYPES.map(c=>[c,0])); allTargets.forEach(tg=>{if((mode==='week'&&matchesWeekTarget(tg,week,weekYear))||(mode==='day'&&tg.period_type==='day'&&tg.target_date===date)) if(tgtByType[tg.customer_type]!==undefined) tgtByType[tg.customer_type]+=(tg.booking||0);});
+  // The picker now carries the year, so the Target column reads it straight off the
+  // selection instead of guessing from whichever record happened to be first.
+  const wkYear=mode==='week'&&week?weekKeyYear(week):null;
+  const wkNo=mode==='week'&&week?weekKeyNo(week):null;
+  const tgtByType=Object.fromEntries(CTYPES.map(c=>[c,0])); allTargets.forEach(tg=>{if((mode==='week'&&matchesWeekTarget(tg,wkNo,wkYear))||(mode==='day'&&tg.period_type==='day'&&tg.target_date===date)) if(tgtByType[tg.customer_type]!==undefined) tgtByType[tg.customer_type]+=(tg.booking||0);});
   const hOrd=Object.fromEntries(HATCHERIES.map(h=>[h,0])), hAct=Object.fromEntries(HATCHERIES.map(h=>[h,0])); rows.forEach(r=>{if(hOrd[r.hatchery]!==undefined){hOrd[r.hatchery]+=(r.total_ordered||0);hAct[r.hatchery]+=(r.total_actual||0);}});
-  const hEst=Object.fromEntries(HATCHERIES.map(h=>[h,0])); allEstimates.forEach(e=>{if((mode==='week'&&matchesWeekTarget(e,week,weekYear))||(mode==='day'&&e.period_type==='day'&&e.target_date===date)) if(hEst[e.hatchery]!==undefined) hEst[e.hatchery]+=(e.estimate_total||0);});
+  const hEst=Object.fromEntries(HATCHERIES.map(h=>[h,0])); allEstimates.forEach(e=>{if((mode==='week'&&matchesWeekTarget(e,wkNo,wkYear))||(mode==='day'&&e.period_type==='day'&&e.target_date===date)) if(hEst[e.hatchery]!==undefined) hEst[e.hatchery]+=(e.estimate_total||0);});
   const hM=Object.fromEntries(HATCHERIES.map(h=>[h,0])), hF=Object.fromEntries(HATCHERIES.map(h=>[h,0])), hU=Object.fromEntries(HATCHERIES.map(h=>[h,0])); rows.forEach(r=>{if(hM[r.hatchery]!==undefined){hM[r.hatchery]+=(r.m_actual||0);hF[r.hatchery]+=(r.f_actual||0);hU[r.hatchery]+=(r.u_actual||0);}});
 
   document.getElementById('combinedMatrix').innerHTML=buildCombinedMatrix(planPivot,actPivot,tgtByType);
@@ -2451,9 +2450,8 @@ let _truckFiltersReady=false;
 function populateTruckFilters(){
   const MNAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
   // Weeks (by recency)
-  const wLatest={}; allRecords.forEach(r=>{if(r.record_date&&r.week_no!=null){if(!wLatest[r.week_no]||r.record_date>wLatest[r.week_no])wLatest[r.week_no]=r.record_date;}});
-  const weeks=[...new Set(allRecords.map(r=>r.week_no).filter(w=>w!=null))].sort((a,b)=>(wLatest[b]||'')>(wLatest[a]||'')?1:-1);
-  const wSel=document.getElementById('truckWeek'); if(wSel){const prev=wSel.value; wSel.innerHTML=weeks.map(w=>`<option value="${w}">Week ${w}</option>`).join(''); if(weeks.includes(parseInt(prev)))wSel.value=prev; else if(!_truckFiltersReady){const cur=getISOWeek(new Date()); wSel.value=weeks.includes(cur)?String(cur):(weeks.length?String(weeks[0]):'');}}
+  const weeks=weekKeysByRecency();
+  const wSel=document.getElementById('truckWeek'); if(wSel){const prev=wSel.value; wSel.innerHTML=weeks.map(k=>`<option value="${k}">${weekKeyLabel(k)}</option>`).join(''); if(weeks.includes(prev))wSel.value=prev; else if(!_truckFiltersReady){const cur=weekKeyNow(); wSel.value=weeks.includes(cur)?cur:(weeks.length?weeks[0]:'');}}
   // Months
   const months=[...new Set(allRecords.map(r=>r.record_date?.slice(0,7)).filter(Boolean))].sort().reverse();
   const mSel=document.getElementById('truckMonth'); if(mSel){const prev=mSel.value; mSel.innerHTML=months.map(ym=>{const[y,m]=ym.split('-');return`<option value="${ym}">${MNAMES[+m-1]} ${y}</option>`}).join(''); if(months.includes(prev))mSel.value=prev;}
@@ -2480,7 +2478,7 @@ function renderTruckSummary(){
   let rows=allRecords.filter(r=>r.truck_plate&&String(r.truck_plate).trim());
   let scope='';
   if(p==='day'){const d=document.getElementById('truckDate').value; rows=rows.filter(r=>r.record_date===d); scope=d;}
-  else if(p==='week'){const w=document.getElementById('truckWeek').value; rows=rows.filter(r=>String(r.week_no)===w); scope='Week '+w;}
+  else if(p==='week'){const w=document.getElementById('truckWeek').value; rows=rows.filter(r=>recWeekKey(r)===w); scope=weekKeyLabel(w);}
   else if(p==='month'){const m=document.getElementById('truckMonth').value; rows=rows.filter(r=>r.record_date?.slice(0,7)===m); scope=m;}
   else if(p==='year'){const y=document.getElementById('truckYear').value; rows=rows.filter(r=>r.record_date?.slice(0,4)===y); scope=y;}
   if(hatch) rows=rows.filter(r=>r.hatchery===hatch);
@@ -2814,6 +2812,27 @@ function isoWeekYearFromYMD(y,m,d){
   return x.getUTCFullYear();
 }
 function getISOWeekYear(dt){return isoWeekYearFromYMD(dt.getFullYear(),dt.getMonth()+1,dt.getDate());}
+// ── Week keys ────────────────────────────────────────────────────────────────
+// A bare week number stopped being unique once the data crossed a year boundary:
+// week 52 exists in both 2025 and 2026, and filtering on the number alone merged
+// them — 43 rows and 871,800 chicks where week 52 of 2026 holds 33 and 749,900.
+// Every week filter keys on "isoYear-week" derived from record_date, which agrees
+// with the stored week_no on every row.
+function recWeekKey(r){
+  if(!r||!r.record_date||r.week_no==null)return null;
+  const [y,m,d]=String(r.record_date).split('-').map(Number);
+  return isoWeekYearFromYMD(y,m,d)+'-'+r.week_no;
+}
+function weekKeyLabel(k){const p=String(k).split('-');return 'Week '+p[1]+' / '+p[0];}
+function weekKeyNo(k){return String(k).split('-')[1];}
+function weekKeyYear(k){return Number(String(k).split('-')[0]);}
+function weekKeyNow(){const n=new Date();return getISOWeekYear(n)+'-'+getISOWeek(n);}
+// Week keys present in the records, most recent first.
+function weekKeysByRecency(){
+  const latest={};
+  allRecords.forEach(r=>{const k=recWeekKey(r);if(!k)return;if(!latest[k]||r.record_date>latest[k])latest[k]=r.record_date;});
+  return Object.keys(latest).sort((a,b)=>(latest[b]||'')>(latest[a]||'')?1:-1);
+}
 function isoYearOfTarget(t){
   if(t.period_type!=='week'||!t.target_date) return null;   // null = legacy, matches any year
   const [y,m,d]=String(t.target_date).split('-').map(Number);
@@ -3486,11 +3505,11 @@ function exportEntryExcel(){
   const ws=XLSX.utils.aoa_to_sheet([h,...d]), wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Records'); XLSX.writeFile(wb,`DOC-Entry_${new Date().toISOString().slice(0,10)}.xlsx`); toast('Exported','success');
 }
 function openSaleReportModal(){
-  const weeks=[...new Set(allRecords.map(r=>r.week_no))].filter(Boolean).sort((a,b)=>a-b);
+  const weeks=weekKeysByRecency();
   const curWeek=document.getElementById('sumWeek').value;
   const wSel=document.getElementById('srWeek');
   wSel.innerHTML='';
-  weeks.forEach(w=>{const o=document.createElement('option');o.value=w;o.textContent=`Week ${w}`;if(String(w)===String(curWeek))o.selected=true;wSel.appendChild(o);});
+  weeks.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=weekKeyLabel(k);if(k===curWeek)o.selected=true;wSel.appendChild(o);});
   const hSel=document.getElementById('srHatchery');
   hSel.innerHTML=`<option value="" data-i18n="srAllHatcheries">${t('srAllHatcheries')}</option>`;
   HATCHERIES.forEach(h=>{const o=document.createElement('option');o.value=h;o.textContent=h;hSel.appendChild(o);});
@@ -3501,7 +3520,7 @@ function closeSaleReportModal(){document.getElementById('saleReportModal').class
 function exportSaleReport(){
   const week=document.getElementById('srWeek').value;
   const hatch=document.getElementById('srHatchery').value;
-  let recs=allRecords.filter(r=>String(r.week_no)===String(week));
+  let recs=allRecords.filter(r=>recWeekKey(r)===String(week));
   if(hatch) recs=recs.filter(r=>r.hatchery===hatch);
   if(!recs.length) return toast(t('noResult'),'error');
   recs.sort((a,b)=>new Date(a.record_date)-new Date(b.record_date));
@@ -3587,7 +3606,7 @@ function openCopyWeekModal(){
   allRecords.forEach(r=>{
     if(!r.record_date||!r.week_no)return;
     if(!isHatcheryAllowed(r.hatchery))return;
-    const y=String(r.record_date).slice(0,4), k=y+'|'+r.week_no;
+    const k=recWeekKey(r); if(!k)return; const y=String(weekKeyYear(k));
     const g=groups.get(k)||{year:y,week:r.week_no,count:0,minDate:r.record_date};
     g.count++; if(r.record_date<g.minDate)g.minDate=r.record_date;
     groups.set(k,g);
@@ -3609,7 +3628,7 @@ function _cwCompute(){
   const [y,wk]=src.split('|');
   const off=parseInt(document.getElementById('cwOffset').value)||1;
   const pad=n=>String(n).padStart(2,'0');
-  const srcRecs=allRecords.filter(r=>r.record_date&&String(r.week_no)===String(wk)&&String(r.record_date).slice(0,4)===y&&isHatcheryAllowed(r.hatchery));
+  const srcRecs=allRecords.filter(r=>recWeekKey(r)===y+'-'+wk&&isHatcheryAllowed(r.hatchery));
   const rows=[],skipped=[];
   srcRecs.forEach(r=>{
     const nd=new Date(r.record_date+'T00:00:00'); nd.setDate(nd.getDate()+7*off);
@@ -3903,19 +3922,22 @@ function renderAdvancedKPIs() {
   // ── Week totals ──
   const wTot = {};
   allRecords.forEach(r => {
-    if (!r.week_no || !r.record_date) return;
-    if (!wTot[r.week_no]) wTot[r.week_no] = { a: 0, date: r.record_date };
-    wTot[r.week_no].a += (r.total_actual || 0);
-    if (r.record_date > wTot[r.week_no].date) wTot[r.week_no].date = r.record_date;
+    const k = recWeekKey(r);
+    if (!k) return;
+    if (!wTot[k]) wTot[k] = { a: 0, date: r.record_date };
+    wTot[k].a += (r.total_actual || 0);
+    if (r.record_date > wTot[k].date) wTot[k].date = r.record_date;
   });
-  const weeks = Object.keys(wTot).map(Number).sort((a,b)=>(wTot[b].date||'')>(wTot[a].date||'')?1:-1);
+  // Keys stay strings: week 52 of two different years must not share a bucket, or
+  // week-over-week compares a year's worth of difference and calls it a week.
+  const weeks = Object.keys(wTot).sort((a,b)=>(wTot[b].date||'')>(wTot[a].date||'')?1:-1);
 
   // WoW
   if (weeks.length >= 1) {
     const cw = weeks[0], pw = weeks[1];
     const cv = wTot[cw].a, pv = pw !== undefined ? wTot[pw].a : null;
     const pct = pv ? ((cv - pv) / pv * 100) : null;
-    setAdvKPI('kpiWoW', `W${cw}${pw !== undefined ? ' vs W'+pw : ''}`, cv.toLocaleString(), pct,
+    setAdvKPI('kpiWoW', `W${weekKeyNo(cw)}${pw !== undefined ? ' vs W'+weekKeyNo(pw) : ''}`, cv.toLocaleString(), pct,
       pv !== null ? `prev ${pv.toLocaleString()}` : 'no prev week');
     // Forecast (MA4)
     const last4 = weeks.slice(0, 4);
@@ -4126,15 +4148,12 @@ function loadTransportReport(){
   }
   // Populate filters once
   if(!_trFiltersPopulated){
-    const wkLatest={};
-    allRecords.forEach(r=>{if(r.record_date&&r.week_no!=null){if(!wkLatest[r.week_no]||r.record_date>wkLatest[r.week_no])wkLatest[r.week_no]=r.record_date;}});
-    const weeks=[...new Set(allRecords.map(r=>r.week_no))].filter(Boolean)
-      .sort((a,b)=>(wkLatest[b]||'')>(wkLatest[a]||'')?1:-1);
+    const weeks=weekKeysByRecency();
     const wSel=document.getElementById('trWeek');
     wSel.querySelectorAll('option:not(:first-child)').forEach(o=>o.remove());
-    weeks.forEach(w=>{const o=document.createElement('option');o.value=w;o.textContent=`Week ${w}`;wSel.appendChild(o);});
-    const curWk=getISOWeek(new Date());
-    if(weeks.includes(curWk)) wSel.value=String(curWk);
+    weeks.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=weekKeyLabel(k);wSel.appendChild(o);});
+    const curWk=weekKeyNow();
+    if(weeks.includes(curWk)) wSel.value=curWk;
     const hSel=document.getElementById('trHatchery');
     hSel.querySelectorAll('option:not(:first-child)').forEach(o=>o.remove());
     HATCHERIES.filter(h=>h!=='External').forEach(h=>{const o=document.createElement('option');o.value=h;o.textContent=h;hSel.appendChild(o);});
@@ -4146,7 +4165,7 @@ function loadTransportReport(){
     const total=(r.m_actual||0)+(r.f_actual||0)+(r.u_actual||0);
     return total>0;
   });
-  if(wk) rows=rows.filter(r=>String(r.week_no)===wk);
+  if(wk) rows=rows.filter(r=>recWeekKey(r)===wk);
   if(ht)  rows=rows.filter(r=>r.hatchery===ht);
   _trRecords=rows;
   renderTransportKPIs(rows);
@@ -4162,7 +4181,7 @@ async function batchCalcDistances(){
   const targets=allRecords.filter(r=>{
     const total=(r.m_actual||0)+(r.f_actual||0)+(r.u_actual||0);
     if(!total||r.distance_km!=null)return false;
-    if(wk&&String(r.week_no)!==wk)return false;
+    if(wk&&recWeekKey(r)!==wk)return false;
     if(ht&&r.hatchery!==ht)return false;
     const c=allCustomers.find(x=>x.customer_name===r.customer_name);
     const h=HATCHERY_COORDS[r.hatchery];
