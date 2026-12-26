@@ -611,7 +611,7 @@
           <div class="adv-kpi-value" id="kpiMoMValue">—</div>
           <div class="adv-kpi-change flat" id="kpiMoMChange">—</div>
         </div>
-        <div class="adv-kpi-card yoy">
+        <div class="adv-kpi-card yoy hidden" id="kpiYoYCard">
           <div class="adv-kpi-label">Year over Year</div>
           <div class="adv-kpi-period" id="kpiYoYPeriod">—</div>
           <div class="adv-kpi-value" id="kpiYoYValue">—</div>
@@ -3977,19 +3977,38 @@ function renderAdvancedKPIs() {
   }
 
   // ── Year totals ──
-  const yTot = {};
+  // Year on year needs a whole year behind it. The records start on 2025-12-22,
+  // so 2026 against 2025 reads as +9,351%: a full year measured against five days
+  // of December. The card stays hidden until the earlier year covers all twelve
+  // months, and says so in the console rather than showing a number nobody can use.
+  const yMonths = {}, yLatest = {};
   allRecords.forEach(r => {
-    const y = r.record_date?.substring(0, 4);
-    if (!y) return;
-    yTot[y] = (yTot[y] || 0) + (r.total_actual || 0);
+    const d = r.record_date;
+    if (!d) return;
+    const y = d.substring(0, 4);
+    (yMonths[y] = yMonths[y] || new Set()).add(d.substring(5, 7));
+    if (!yLatest[y] || d > yLatest[y]) yLatest[y] = d;
   });
-  const years = Object.keys(yTot).sort().reverse();
-  if (years.length >= 1) {
-    const cy = years[0], py = years[1];
-    const cv = yTot[cy], pv = py ? yTot[py] : null;
+  const years = Object.keys(yMonths).sort().reverse();
+  const yoyCard = document.getElementById('kpiYoYCard');
+  const cy = years[0], py = years[1];
+  const prevFullYear = !!py && yMonths[py].size >= 12;
+  if (yoyCard) yoyCard.classList.toggle('hidden', !prevFullYear);
+  if (prevFullYear) {
+    // Compare both years only as far as the current one has got, to the day.
+    // Stopping at whole months is not enough: on 5 January the card would weigh
+    // five days against the whole of last January and call it a 79% collapse.
+    const cutoff = yLatest[cy].substring(5);                 // 'MM-DD'
+    const sumToCutoff = y => allRecords.reduce((sum, r) => {
+      const d = r.record_date;
+      if (!d || d.substring(0, 4) !== y || d.substring(5) > cutoff) return sum;
+      return sum + (r.total_actual || 0);
+    }, 0);
+    const cv = sumToCutoff(cy), pv = sumToCutoff(py);
     const pct = pv ? ((cv - pv) / pv * 100) : null;
-    setAdvKPI('kpiYoY', `${cy}${py ? ' vs '+py : ''}`, cv.toLocaleString(), pct,
-      pv !== null ? `prev ${pv.toLocaleString()}` : 'no prev year');
+    const whole = cutoff >= '12-31';
+    setAdvKPI('kpiYoY', `${cy} vs ${py}`, cv.toLocaleString(), pct,
+      `prev ${pv.toLocaleString()}` + (whole ? '' : ` · to ${cutoff}`));
   }
 }
 
