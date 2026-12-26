@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DOC Booking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+:root{
+  --bg:#F2F6F2; --surface:#FFFFFF; --surface-2:#F5F9F5; --ink:#15303A; --muted:#5B7178; --line:#DCE7DE;
+  --teal:#12704A; --on-teal:#FFFFFF; --yolk:#E6A11A; --yolk-soft:#FCEFD2; --yolk-ink:#6B4500;
+  --ok:#2F7D55; --ok-soft:#DDF0E5; --warn:#A8670A; --warn-soft:#FBECCF; --bad:#B53A2E; --bad-soft:#F8DEDA;
+  --brand-soft:#E6F2E8; --lime:#D6EC9A; --lime-ink:#1E3A10; --hdr-bg:#0F5E3D;
+  --shadow:0 2px 12px rgba(18,70,45,.07);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1814; --surface:#14231D; --surface-2:#1A2C25; --ink:#E3EDED; --muted:#93AAB0; --line:#2A4037;
+    --teal:#5CC79A; --on-teal:#0B1F17; --yolk:#F2B53A; --yolk-soft:#3A2E14; --yolk-ink:#F7D48A;
+    --ok:#62C38F; --ok-soft:#163A29; --warn:#E9A945; --warn-soft:#3B2B10; --bad:#EC7D70; --bad-soft:#3E1C18;
+    --brand-soft:#1C3329; --lime:#BFDD7A; --lime-ink:#1E3A10; --hdr-bg:#0A2A1E;
+    --shadow:none; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1814; --surface:#14231D; --surface-2:#1A2C25; --ink:#E3EDED; --muted:#93AAB0; --line:#2A4037;
+  --teal:#5CC79A; --on-teal:#0B1F17; --yolk:#F2B53A; --yolk-soft:#3A2E14; --yolk-ink:#F7D48A;
+  --ok:#62C38F; --ok-soft:#163A29; --warn:#E9A945; --warn-soft:#3B2B10; --bad:#EC7D70; --bad-soft:#3E1C18;
+  --brand-soft:#1C3329; --lime:#BFDD7A; --lime-ink:#1E3A10; --hdr-bg:#0A2A1E;
+  --shadow:none; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter","IBM Plex Sans Thai","Segoe UI",system-ui,sans-serif;letter-spacing:-.005em;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--hdr-bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--yolk);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1480px;margin:0 auto;padding:0 18px}
+.ico{flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+
+header{background:var(--surface);box-shadow:0 1px 0 var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.topbar{color:#F1F7F7;position:relative;overflow:hidden;background:linear-gradient(90deg,rgba(8,62,40,.92) 0%,rgba(10,74,48,.72) 24%,rgba(12,80,52,.12) 44%,rgba(12,80,52,.05) 56%,rgba(10,70,46,.45) 70%,rgba(8,60,40,.7) 100%),url("./assets/doc-booking/header-farm.webp") center 38%/cover no-repeat,var(--hdr-bg)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .topbar{background:linear-gradient(90deg,rgba(4,30,20,.96) 0%,rgba(5,40,27,.85) 26%,rgba(6,44,29,.4) 50%,rgba(5,38,25,.8) 72%,rgba(4,30,20,.92) 100%),url("./assets/doc-booking/header-farm.webp") center 58%/cover no-repeat,var(--hdr-bg)}}
+.hdr{display:flex;align-items:center;gap:12px;padding:14px 0;flex-wrap:wrap;position:relative}
+.brand{display:flex;align-items:center;gap:14px;z-index:1}
+.brand h1{font-size:24px;margin:0;line-height:1.2;font-weight:800;letter-spacing:-.02em;color:#F1F7F7;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.brand small{display:block;font-size:13px;font-weight:400;color:rgba(255,255,255,.85);text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.logo{width:56px;flex:none} .logo img{width:100%;height:auto;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+.hero-photo{flex:none;align-self:stretch;width:240px;margin:-16px auto;background:url("./assets/doc-booking/header-chicks.webp") center 0%/cover no-repeat;-webkit-mask-image:radial-gradient(ellipse 50% 75% at 50% 55%,#000 50%,transparent 100%);mask-image:radial-gradient(ellipse 50% 75% at 50% 55%,#000 50%,transparent 100%)}
+@media (max-width:1050px){.hero-photo{display:none}}
+.userbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:rgba(255,255,255,.9);z-index:1;margin-left:auto}
+.userbar .who{font-weight:600}
+.rchip{display:inline-block;padding:1px 9px;border-radius:99px;background:var(--lime);color:var(--lime-ink);font-size:12px;font-weight:600}
+.topbar .btn{background:transparent;color:#F1F7F7;border-color:rgba(255,255,255,.35)} .topbar .btn:hover{background:rgba(255,255,255,.1)}
+nav{display:flex;gap:4px;overflow-x:auto;padding-top:6px}
+nav a{position:relative;display:flex;align-items:center;gap:7px;padding:12px 16px;border-radius:12px 12px 0 0;text-decoration:none;color:var(--ink);font-weight:600;white-space:nowrap}
+nav a svg{width:20px;height:20px;flex:none;stroke:var(--teal);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav a:hover{background:var(--brand-soft)}
+nav a.on{background:var(--teal);color:var(--on-teal)} nav a.on svg{stroke:var(--on-teal)}
+nav a.on::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--teal);border-bottom:0}
+nav a .n{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 6px;border-radius:99px;background:#D93A32;color:#fff;font-size:12px;font-weight:700;text-align:center}
+
+main{padding:26px 0 60px}
+h2{font-size:22px;margin:0 0 4px;font-weight:700;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:6px;height:26px;border-radius:3px;background:var(--teal);flex:none}
+.lead-p{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+.panel+.panel{margin-top:14px}
+.panel h3{font-size:17px;margin:0 0 12px;font-weight:600;display:flex;align-items:baseline;gap:8px}
+.panel h3 .step{background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal);border-radius:6px;padding:0 7px;font-size:13px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 14px}
+.f{display:flex;flex-direction:column;gap:4px}
+.f.wide{grid-column:1/-1}
+.f label{font-size:13px;color:var(--muted);font-weight:500}
+.f input,.f select,.f textarea{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);width:100%}
+.f textarea{min-height:70px;resize:vertical}
+.hint{font-size:12px;color:var(--muted)}
+.inline{display:flex;gap:8px;align-items:center}
+.inline input{width:90px}
+
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 16px}
+@media (max-width:700px){.rules{grid-template-columns:1fr}}
+.rule{border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.45;border:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+.rule b{display:block;font-size:15px;margin-bottom:2px}
+.rule.o{background:var(--ok-soft);color:var(--ok)} .rule.l{background:var(--warn-soft);color:var(--warn)} .rule.c{background:var(--bad-soft);color:var(--bad)}
+.steps{list-style:none;display:flex;gap:6px;padding:0;margin:0 0 14px;flex-wrap:wrap}
+.steps button{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:3px 13px 3px 3px;cursor:pointer;font-size:13px}
+.steps button span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);font-weight:600;font-size:12px;border:1px solid var(--line)}
+.steps button.done span{background:var(--ok);border-color:var(--ok);color:#fff}
+
+.ruler{margin-top:14px;padding:14px 14px 8px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+.ruler:empty{display:none}
+.ruler-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;margin-bottom:10px}
+.track{position:relative;display:grid;grid-template-columns:repeat(36,1fr);gap:2px;height:30px;padding-top:4px}
+.track i{border-radius:3px;display:block}
+.track i.o{background:var(--ok)} .track i.l{background:var(--warn)} .track i.c{background:var(--bad);opacity:.55} .track i.d{background:var(--ink)}
+.egg{position:absolute;top:-10px;width:18px;height:23px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--yolk);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--yolk-ink);transform:translateX(-50%);transition:left .35s ease}
+@media (prefers-reduced-motion:reduce){.egg{transition:none}}
+.ruler-legend{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:12px;color:var(--muted);margin-top:8px}
+.ruler-legend div{border-top:3px solid;padding-top:4px}
+.ruler-legend .o{border-color:var(--ok)} .ruler-legend .l{border-color:var(--warn)} .ruler-legend .c{border-color:var(--bad)}
+.state{border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.state.open{background:var(--ok-soft);color:var(--ok)}
+.state.late{background:var(--warn-soft);color:var(--warn)}
+.state.closed,.state.past{background:var(--bad-soft);color:var(--bad)}
+.note-box{font-size:13px;color:var(--muted);background:var(--surface-2);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:12px}
+
+.houses{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.house{display:flex;gap:6px;align-items:center;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:6px 8px}
+.house input{border:0;background:transparent;width:100%;padding:2px}
+.house input.nm{width:70px;color:var(--muted);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface-2);font-size:13px;cursor:pointer;user-select:none}
+.chip input{margin:0;accent-color:var(--teal)}
+.chip.hist{border-color:var(--yolk);background:var(--yolk-soft);color:var(--yolk-ink);cursor:default}
+.chip.lf.on{background:var(--teal);color:var(--on-teal);border-color:var(--teal)}
+.chip.lf .c{font-weight:700;opacity:.8}
+
+.sticky{position:sticky;top:150px}
+.sum-state{border-radius:0 10px 10px 0;border-left:4px solid currentColor;padding:9px 12px;font-weight:600;margin:0 0 14px;font-size:15px}
+.sum-state.open{background:var(--ok-soft);color:var(--ok)} .sum-state.late{background:var(--warn-soft);color:var(--warn)} .sum-state.closed,.sum-state.past{background:var(--bad-soft);color:var(--bad)} .sum-state.none{background:var(--surface-2);color:var(--muted)}
+.sum-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.sum-row:last-of-type{border-bottom:0}
+.sum-row>span:first-child{color:var(--muted)}
+.big{font-size:30px;font-weight:700;line-height:1.1}
+.bar{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.bar i.w{background:var(--warn)} .bar i.x{background:var(--bad)}
+.miss::after{content:attr(data-miss);font-size:12px;color:var(--warn)}
+.f.miss input,.f.miss select,.f.miss textarea,.houses.miss .house,#vac.miss .chip{border-color:var(--warn)}
+.f.miss.wrong input{border-color:var(--bad);background:var(--bad-soft)} .miss.wrong::after{color:var(--bad);font-weight:600}
+.houses.miss::after{grid-column:1/-1}
+#vac.miss::after{flex-basis:100%}
+.alts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.src{font-size:11px;color:var(--muted)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600;text-decoration:none;color:var(--ink);box-shadow:0 1px 3px rgba(18,70,45,.06)}
+.btn:hover{background:var(--surface-2)}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.warn{background:var(--warn);border-color:var(--warn);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.bad{color:var(--bad);border-color:var(--bad);background:transparent}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+.btn.block{width:100%;margin-top:12px}
+
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar input,.toolbar select{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.toolbar input[type=search]{flex:1;min-width:180px}
+.tbl-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:820px;font-size:14px}
+/* Wide screens fit every table, so the wrapper need not scroll sideways and the
+   column headers can stick under the page header (--hdr-h, set from JS). */
+@media (min-width:1100px){
+  .tbl-wrap{overflow:visible}
+  .tbl-wrap>table>thead th{position:sticky;top:var(--hdr-h,150px);z-index:3}
+  .tbl-wrap>table>thead th:first-child{border-top-left-radius:16px} .tbl-wrap>table>thead th:last-child{border-top-right-radius:16px}
+}
+th{text-align:left;font-weight:600;color:var(--ink);font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--brand-soft)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+.ref{font-weight:600;color:var(--teal);cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-pending{background:var(--yolk-soft);color:var(--yolk-ink)}
+.b-change{background:var(--warn-soft);color:var(--warn)}
+.b-approved{background:var(--ok-soft);color:var(--ok)}
+.b-rejected,.b-cancelled{background:var(--bad-soft);color:var(--bad)}
+.b-move{background:var(--bad);color:#fff}
+.late-tag{display:inline-block;margin-left:4px;font-size:11px;color:var(--warn);border:1px solid var(--warn);border-radius:5px;padding:0 5px}
+.muted{color:var(--muted)}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+
+.q{display:grid;gap:14px}
+.qcard{border:1px solid var(--line);border-left:5px solid var(--yolk);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);background:linear-gradient(90deg,color-mix(in srgb,var(--yolk) 6%,var(--surface)),var(--surface) 50%)}
+.qcard.late{border-left-color:var(--warn);background:linear-gradient(90deg,color-mix(in srgb,var(--warn) 8%,var(--surface)),var(--surface) 50%)}
+.qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.qhead h4{margin:0;font-size:16px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 16px;margin:10px 0;font-size:14px}
+.kv div span{display:block;color:var(--muted);font-size:12px}
+.diff{background:var(--surface-2);border-radius:9px;padding:8px 12px;font-size:14px;margin:8px 0}
+.diff del{color:var(--bad)} .diff ins{color:var(--ok);text-decoration:none;font-weight:600}
+.qact{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:10px}
+.qact .f{min-width:160px}
+.alloc{margin-top:10px;max-width:620px}
+table.lines{min-width:0;font-size:14px} .lines td,.lines th{padding:4px;border:0;background:none}
+.lines input,.lines select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+.lines td.doc{text-align:right;white-space:nowrap;font-weight:600}
+.lines tr.hl td{background:var(--yolk-soft)}
+.lines tr.over td{background:var(--bad-soft)} .lines tr.over input{border-color:var(--bad);color:var(--bad)}
+.over-msg{display:block;font-size:12px;color:var(--bad);font-weight:600}
+.over-sum{margin-top:6px;font-size:13px;color:var(--bad);background:var(--bad-soft);border-radius:9px;padding:6px 10px}
+.kv .capv{font-weight:400} .kv .capv.over{color:var(--bad);font-weight:600}
+.capnote{display:block;font-size:12px;color:var(--bad)}
+.qcard.ok{border-left-color:var(--ok);background:linear-gradient(90deg,color-mix(in srgb,var(--ok) 6%,var(--surface)),var(--surface) 50%)}
+.qcard.focus{outline:2px solid var(--yolk);outline-offset:2px}
+.sec{font-size:18px;margin:30px 0 4px;font-weight:700}
+
+.fc-top{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px;margin-bottom:16px}
+.owner{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--ok);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:var(--shadow)}
+.owner.warn{border-top-color:var(--warn)} .owner.bad{border-top-color:var(--bad)} .owner.info{border-top-color:var(--yolk)}
+.owner h4{margin:0;font-size:15px} .owner .who{font-size:12px;color:var(--muted)}
+.owner .cnt{font-size:22px;font-weight:700;line-height:1.25;margin-top:4px}
+.owner .meta{font-size:12px;color:var(--muted)}
+table.fc-tbl{min-width:760px} .fc-tbl th,.fc-tbl td{padding:6px 7px}
+.fc-tbl td.rh{white-space:nowrap;font-size:13px;line-height:1.35} .fc-tbl td.rh .muted{font-size:12px}
+tr.lock td.rh{opacity:.7}
+.cell{width:100%;min-height:46px;text-align:left;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;background:var(--surface);padding:4px 8px;cursor:pointer;font-size:13px;line-height:1.35}
+.cell b{font-size:14px} .cell .s{display:block;font-size:11px;color:var(--muted)}
+.c-ok{border-left-color:var(--ok)} .c-stale{border-left-color:var(--teal);background:var(--surface-2)}
+.c-due{border-left-color:var(--yolk);border-left-style:dashed} .c-soon{border-left-color:var(--warn);background:var(--warn-soft)}
+.c-last,.c-overdue{border-left-color:var(--bad);background:var(--bad-soft)} .c-early{opacity:.6}
+.c-closed{background:var(--surface-2);color:var(--muted);border-left-style:dotted}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:10px 0 14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.legend i.k{border-radius:2px;width:4px;height:14px}
+
+table.cap{min-width:900px;font-size:13px} .cap th,.cap td{padding:7px 10px;text-align:right;white-space:nowrap} .cap th:first-child,.cap td:first-child,.cap td.l,.cap th.l{text-align:left}
+.cap tr.wk td{background:var(--brand-soft);font-weight:700}
+.cap tr.day{cursor:pointer} .cap tr.day:hover td{background:var(--surface-2)}
+.cap tr.past td{opacity:.5} .cap tr.today td:first-child{box-shadow:inset 3px 0 0 var(--yolk)}
+.cap tr.over td{background:var(--bad-soft)}
+.cap td.cl,.cap tr.noprod td{background:var(--surface-2);color:var(--muted)}
+.cap tr.xrow td{background:var(--yolk-soft);color:var(--yolk-ink);font-weight:600;text-align:left;cursor:pointer;box-shadow:inset 3px 0 0 var(--yolk)}
+.cap .s{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.cap .bad{color:var(--bad);font-weight:600} .cap .un{color:var(--warn);font-weight:600}
+.cap .bar{width:90px;display:inline-block;vertical-align:middle;margin:0 0 0 6px}
+.st{font-size:12px;font-weight:600;padding:3px 10px;border-radius:8px;white-space:nowrap}
+.st-open{background:var(--ok-soft);color:var(--ok)} .st-late{background:var(--warn-soft);color:var(--warn)} .st-closed{background:var(--bad-soft);color:var(--bad)} .st-past{background:var(--surface-2);color:var(--muted)}
+
+dialog{border:0;border-radius:16px;padding:0;max-width:760px;width:calc(100% - 24px);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,25,30,.5)}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface)}
+.dlg-h h3{margin:0;font-size:17px}
+.dlg-b{padding:16px 20px;max-height:70vh;overflow:auto}
+.dlg-f{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
+.log{list-style:none;padding:0;margin:8px 0 0;font-size:13px}
+.log li{padding:6px 0 6px 16px;border-left:2px solid var(--line);position:relative}
+.log li::before{content:"";position:absolute;left:-5px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.msg{width:100%;min-height:260px;font-family:inherit;font-size:13px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);white-space:pre-wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:6px 12px;cursor:pointer;font-size:13px}
+.seg button.on{background:var(--teal);color:var(--on-teal)}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+@media (max-width:900px){.mapgrid{grid-template-columns:1fr}}
+/* The map stays pinned under the sticky header, sized to the space left, so its
+   zoom buttons never scroll away while the side panel scrolls. */
+.mapwrap{position:sticky;top:calc(var(--hdr-h,150px) + 8px)}
+#mapBox{height:clamp(380px,calc(100vh - var(--hdr-h,150px) - 24px),760px);border-radius:12px;border:1px solid var(--line);background:var(--surface-2);z-index:0}
+@media (max-width:900px){.mapwrap{position:static} #mapBox{height:420px}}
+#cal .mapgrid{padding:12px}
+.hmk{display:inline-block;transform:translate(-50%,-50%);background:var(--teal);color:var(--on-teal);border:2px solid var(--surface);border-radius:6px;padding:2px 7px;font:700 12px/1.4 system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.stlbl{display:inline-block;transform:translate(-50%,-50%);font:600 11px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap;opacity:.75}
+.rtlbl{display:inline-block;transform:translate(-50%,-50%);background:var(--surface);border:1px solid var(--teal);color:var(--teal);border-radius:8px;padding:0 5px;font:600 11px/1.6 system-ui,sans-serif;white-space:nowrap}
+.mfilter{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px} .mfilter select{min-width:0;font-size:13px;padding:6px 8px} #mfF{grid-column:1/-1}
+.mshow{font-size:13px;background:var(--brand-soft);border-radius:8px;padding:6px 10px;margin-bottom:8px}
+.mside tr.msel td{background:var(--brand-soft);font-weight:600}
+.wknav{display:flex;gap:6px;align-items:center;position:sticky;top:calc(var(--hdr-h,150px) + 8px);z-index:4;background:var(--surface);padding:2px 0 8px}
+.wknav select{flex:1;min-width:0;font-weight:700;font-size:14px;padding:7px 8px}
+.mside h3{margin:0 0 4px} .mside table{width:100%;min-width:0;font-size:13px;border-collapse:collapse} .mside th,.mside td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line)} .mside th:first-child,.mside td:first-child{text-align:left}
+.mcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px} .mcards div{background:var(--surface-2);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--muted)} .mcards b{display:block;font-size:17px;color:var(--ink)}
+.mside .pos{color:var(--ok);font-weight:600} .mside .neg{color:var(--bad);font-weight:600}
+.sum-row.grp{font-weight:700;background:var(--surface-2);border-radius:8px;padding:6px 8px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(560px,calc(100% - 32px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:14px;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1} .toast.err{background:var(--bad);color:#fff}
+
+.auth{max-width:400px;margin:60px auto;padding:0 16px}
+.auth .panel{padding:26px 24px}
+.auth h2::before{display:none}
+.auth .f+.f{margin-top:12px}
+.auth .err{margin-top:10px;font-size:13px;color:var(--bad);background:var(--bad-soft);border-radius:9px;padding:8px 10px}
+.loading{padding:60px 20px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar"><div class="wrap">
+    <div class="hdr">
+      <div class="brand">
+        <span class="logo"><img src="./assets/doc-booking/cpf-logo.webp" alt="CPF" width="56" height="56"></span>
+        <div><h1>DOC Booking</h1><small>Day-old chick ordering · linked to DOC Tracker</small></div>
+      </div>
+      <div class="hero-photo" aria-hidden="true"></div>
+      <div class="userbar" id="userbar" hidden>
+        <span class="who" id="whoName"></span><span id="whoRoles"></span>
+        <a class="btn sm" href="./index.html">DOC Tracker</a>
+        <a class="btn sm" href="./hatchery-os.html">HatcheryOS</a>
+        <button class="btn sm" id="signOut" type="button">Sign out</button>
+      </div>
+    </div>
+  </div></div>
+  <div class="wrap"><nav id="nav" hidden></nav></div>
+</header>
+
+<main class="wrap">
+  <div id="v-loading" class="loading">Loading…</div>
+
+  <section id="v-login" class="auth" hidden>
+    <div class="panel">
+      <h2>Sign in · เข้าสู่ระบบ</h2>
+      <p class="muted" style="margin:0 0 16px;font-size:13px">Same account as DOC Tracker · ใช้บัญชีเดียวกับ DOC Tracker</p>
+      <form id="loginForm">
+        <div class="f"><label for="loginEmail">Email · อีเมล</label><input id="loginEmail" type="email" autocomplete="username" required></div>
+        <div class="f"><label for="loginPw">Password · รหัสผ่าน</label><input id="loginPw" type="password" autocomplete="current-password" required></div>
+        <button class="btn pri block" type="submit" id="loginBtn">Sign in</button>
+        <div class="err" id="loginErr" hidden></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="v-noaccess" class="auth" hidden>
+    <div class="panel">
+      <h2>No booking access</h2>
+      <p>Your account has no DOC Booking role yet. Please contact the admin to be given access.</p>
+      <p class="muted">บัญชีของคุณยังไม่มีสิทธิ์ใช้งาน DOC Booking กรุณาติดต่อผู้ดูแลระบบ (admin) เพื่อขอสิทธิ์</p>
+      <p class="muted" style="font-size:13px" id="noaccessWho"></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="./index.html">DOC Tracker</a><button class="btn" type="button" id="signOut2">Sign out</button></div>
+    </div>
+  </section>
+
+  <section id="v-new" hidden>
+    <h2 id="formTitle">New DOC booking</h2>
+    <div class="rules">
+      <div class="rule o"><b>28+ days ahead</b>Book or change freely; Planning confirms the quantity</div>
+      <div class="rule l"><b>23–27 days ahead</b>Submitted as a request; needs authorised approval first</div>
+      <div class="rule c"><b>Under 23 days</b>Closed for booking and changes; contact Planning directly</div>
+    </div>
+    <ol class="steps" id="steps"></ol>
+    <div class="grid" id="bkForm">
+      <div>
+        <div class="panel" id="p1">
+          <h3><span class="step">1</span>Customer &amp; farm</h3>
+          <div class="fields">
+            <div class="f wide"><label for="farm_name">Farm</label>
+              <input id="farm_name" data-k="farm_name" list="farmList" autocomplete="off" placeholder="Type a farm name or pick an existing farm"><datalist id="farmList"></datalist>
+              <input type="hidden" id="farm_code" data-k="farm_code">
+              <span class="hint" id="farmHint"></span></div>
+            <div class="f"><label for="cust_type">Customer type</label><select id="cust_type" data-k="cust_type"></select></div>
+            <div class="f"><label for="location">Farm location</label><input id="location" data-k="location" placeholder="e.g. Jasin, Melaka"></div>
+            <div class="f"><label for="region">Region</label><select id="region" data-k="region"></select><span class="hint" id="regionHint"></span></div>
+            <div class="f"><label for="contact">Contact person</label><input id="contact" data-k="contact"></div>
+            <div class="f"><label for="phone">Phone</label><input id="phone" data-k="phone" type="tel"></div>
+            <div class="f"><label for="email">Email</label><input id="email" data-k="email" type="email"></div>
+            <div class="f"><label for="sales_rep">Sales rep</label><input id="sales_rep" data-k="sales_rep"></div>
+            <div class="f"><label for="po_ref">PO no. / customer ref.</label><input id="po_ref" data-k="po_ref" placeholder="Optional"></div>
+          </div>
+        </div>
+
+        <div class="panel" id="p2">
+          <h3><span class="step">2</span>Delivery date</h3>
+          <div class="fields">
+            <div class="f"><label for="delivery_date">Requested delivery date</label><input id="delivery_date" data-k="delivery_date" type="date"><span class="hint" id="ddHint"></span></div>
+            <div class="f"><label for="slot">Delivery time</label><select id="slot" data-k="slot"></select></div>
+            <div class="f"><label>If the date is full, can shift by</label>
+              <div class="inline"><span class="muted">earlier</span><input id="flex_before" data-k="flex_before" data-num="1" type="number" min="0" max="7" value="1"><span class="muted">later</span><input id="flex_after" data-k="flex_after" data-num="1" type="number" min="0" max="7" value="2"><span class="muted">days</span></div></div>
+          </div>
+          <div class="ruler" id="ruler"></div>
+        </div>
+
+        <div class="panel" id="p3">
+          <h3><span class="step">3</span>Quantity &amp; houses</h3>
+          <div class="fields">
+            <div class="f"><label for="houseCount">Number of houses</label><input id="houseCount" type="number" min="1" max="40" value="1"></div>
+            <div class="f"><label for="totalBirds">Total birds · จำนวนรวมที่จอง</label><input id="totalBirds" type="number" min="0" step="1000"></div>
+            <div class="f"><label>Accepted variance (over / under)</label>
+              <div class="inline"><span class="muted">+</span><input id="tol_plus" data-k="tol_plus" data-num="1" type="number" min="0" max="20" step="0.5" value="2"><span class="muted">% / −</span><input id="tol_minus" data-k="tol_minus" data-num="1" type="number" min="0" max="20" step="0.5" value="2"><span class="muted">%</span></div></div>
+          </div>
+          <div class="houses" id="houses"></div>
+          <p class="hint" style="margin:8px 0 0">The total is split evenly across the houses. Edit any house directly and the total follows, or <button class="btn sm" type="button" id="splitTotal">Split across houses</button> to even it out again.</p>
+        </div>
+
+        <div class="panel" id="p4">
+          <h3><span class="step">4</span>Breed &amp; vaccines</h3>
+          <div class="fields">
+            <div class="f"><label for="breed">Breed</label><select id="breed" data-k="breed"></select></div>
+            <div class="f"><label for="sex">Sex</label><select id="sex" data-k="sex"></select></div>
+          </div>
+          <div style="margin-top:14px">
+            <div class="f"><label>Hatchery vaccination</label></div>
+            <div class="chips" id="vacHist" style="margin:6px 0 10px"></div>
+            <div class="chips" id="vac"></div>
+          </div>
+        </div>
+
+        <div class="panel" id="p5">
+          <h3><span class="step">5</span>Notes</h3>
+          <div class="fields">
+            <div class="f wide"><label for="note">Additional details (transport, boxes, special conditions)</label><textarea id="note" data-k="note"></textarea></div>
+            <div class="f wide" id="reasonWrap" hidden><label for="late_reason">Reason for late booking / change (required for approval)</label><textarea id="late_reason" data-k="late_reason" placeholder="e.g. customer added a new house; clean-out finished early"></textarea></div>
+          </div>
+        </div>
+      </div>
+      <aside class="sticky"><div class="panel" id="summary"></div></aside>
+    </div>
+  </section>
+
+  <section id="v-bookings" hidden>
+    <h2>Bookings</h2>
+    <p class="lead-p">Click a booking number to see details and change history, and to send the customer confirmation.</p>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Search farm, booking no., sales rep">
+      <div class="chips" id="fChips"></div>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <section id="v-approvals" hidden>
+    <h2>Approvals</h2>
+    <p class="lead-p">Standard bookings (28+ days) need Planning to confirm the quantity and allocate hatcheries. Requests in the 23–27 day window need an authorised approver. Once approved, a customer confirmation message is generated straight away.</p>
+    <div class="q" id="queue"></div>
+    <h3 class="sec" id="unallocSec">Confirmed · not allocated</h3>
+    <p class="lead-p">Confirmed bookings that are not placed at a hatchery yet. Allocation is internal planning, so it stays open until the delivery day.</p>
+    <div class="q" id="unalloc"></div>
+  </section>
+
+  <section id="v-forecast" hidden>
+    <h2>Production forecast</h2>
+    <p class="lead-p">Each hatchery enters eggs set and expected hatch % by breed, one line per flock if needed; Kota enters the by-product chicks it expects. Entry opens 28 days before setting and must be complete 7 days before setting. The forecast broiler chicks (including Kota by-product) immediately become the capacity used in the calendar and booking checks.</p>
+    <div class="fc-top" id="fcOwners"></div>
+    <div class="toolbar">
+      <select id="fcH" aria-label="Hatchery"></select>
+      <select id="fcRange" aria-label="Date range"><option value="window">Entry window: 7–28 days before set</option><option value="all">All: next 0–35 days</option></select>
+    </div>
+    <div class="legend">
+      <span><i class="k" style="background:var(--ok)"></i>Entered</span>
+      <span><i class="k" style="background:var(--teal)"></i>Review due (not updated in 7+ days)</span>
+      <span><i class="k" style="background:var(--yolk)"></i>Not entered</span>
+      <span><i class="k" style="background:var(--warn)"></i>Due soon (8–14 days)</span>
+      <span><i class="k" style="background:var(--bad)"></i>Last day / overdue</span>
+      <span><i class="k" style="background:var(--line)"></i>Closed (no production that weekday)</span>
+    </div>
+    <p class="muted" style="font-size:13px;margin:-4px 0 10px">Click a cell to enter or edit the forecast for that set date. Closed days need no forecast; enter one only for an exceptional setting.</p>
+    <div class="tbl-wrap" id="fcGrid"></div>
+  </section>
+
+  <section id="v-capacity" hidden>
+    <h2>Capacity calendar</h2>
+    <p class="lead-p">Total bookings (pending + confirmed) against the forecast broiler chicks for each delivery day and hatchery. Only entered forecasts count here; a hatchery that has not entered its forecast shows –. Click a day for its bookings.</p>
+    <div class="toolbar">
+      <button class="btn sm" type="button" id="capPrev" aria-label="Previous week">‹ Week</button>
+      <button class="btn sm" type="button" id="capNow">This week</button>
+      <button class="btn sm" type="button" id="capNext" aria-label="Next week">Week ›</button>
+      <div class="seg" id="capView" role="group" aria-label="Calendar view">
+        <button type="button" data-act="capView" data-id="cap" class="on">Capacity · กำลังผลิต</button>
+        <button type="button" data-act="capView" data-id="cust">Customer mix · ประเภทลูกค้า</button>
+        <button type="button" data-act="capView" data-id="map">Map · แผนที่</button>
+      </div>
+    </div>
+    <div class="legend" id="capLegend">
+      <span><i style="background:var(--ok)"></i>Open for booking (≥28 days)</span>
+      <span><i style="background:var(--warn)"></i>Approval required (23–27 days)</span>
+      <span><i style="background:var(--bad)"></i>Bookings exceed the forecast</span>
+      <span><i style="background:var(--surface-2);border:1px solid var(--line)"></i>closed (no production that weekday)</span>
+      <span><i style="background:var(--yolk-soft);border:1px solid var(--yolk)"></i>Kota extra day: Planning moves customers here</span>
+      <span>● Forecast · – Forecast not entered · ⊘ No egg setting</span>
+    </div>
+    <div class="tbl-wrap" id="cal"></div>
+  </section>
+</main>
+
+<dialog id="dlg"><div class="dlg-h"><h3 id="dlgT"></h3><button class="btn sm" id="dlgX" type="button" aria-label="Close">Close</button></div><div class="dlg-b" id="dlgB"></div><div class="dlg-f" id="dlgF"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const SUPABASE_URL = 'https://dilpuopiwhjtisnamdmg.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRpbHB1b3Bpd2hqdGlzbmFtZG1nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyOTYzNzEsImV4cCI6MjEwOTg3MjM3MX0._DDoIMok44KoOtdFs8fAMzunb4dI_wHEZDqHaxgvrN0';
+
+const SLOTS = ['Morning (06:00–10:00)', 'Late morning (10:00–14:00)', 'Afternoon (14:00–18:00)', 'Night (after 20:00)'];
+const CUST_TYPES = ['Customer', 'Contract farm', 'Own farm'];
+const SEXES_BY_CUST = {'Customer': ['No Sexing', 'Sexing'], 'Own farm': ['No Sexing', 'Sexing'], 'Contract farm': ['Prefer Sexing']};
+const sexesFor = custType => SEXES_BY_CUST[custType] || SEXES_BY_CUST.Customer;
+const VACCINES = ['Marek’s (HVT+Rispens)', 'HVT-IBD (vector)', 'ND-IB live spray', 'ND killed (inj.)', 'IB 793B spray', 'Coccidiosis spray', 'Reovirus (inj.)'];
+const REGIONS = {
+  'Northern':['perlis','kangar','kedah','alor setar','alor star','sungai petani','kulim','langkawi','penang','pulau pinang','george town','butterworth','seberang perai','bukit mertajam','perak','ipoh','taiping','kuala kangsar','k.kangsar','k. kangsar','sayong','teluk intan','manjung','sitiawan','kampar','batu gajah','lumut','gerik','parit buntar','เปอร์ลิส','เคดาห์','ไทรบุรี','ปีนัง','เประ','เปรัก'],
+  'Central':['selangor','kuala lumpur','kl','shah alam','klang','petaling','subang','puchong','kajang','sepang','rawang','kuala selangor','sabak bernam','banting','putrajaya','cyberjaya','negeri sembilan','n. sembilan','n.sembilan','seremban','port dickson','nilai','chengkau','rembau','kuala pilah','tampin','jelebu','jempol','bahau','สลังงอร์','กัวลาลัมเปอร์','เนกรีเซมบีลัน','เนกรีเซมบิลัน'],
+  'Southern':['melaka','malacca','jasin','alor gajah','masjid tanah','johor','johor bahru','jb','kluang','muar','batu pahat','segamat','kota tinggi','pontian','mersing','kulai','tangkak','yong peng','labis','มะละกา','ยะโฮร์'],
+  'East Coast':['kelantan','kota bharu','pasir mas','tanah merah','gua musang','machang','terengganu','kuala terengganu','kemaman','dungun','besut','marang','pahang','kuantan','temerloh','bentong','raub','jerantut','pekan','rompin','maran','mentakab','cameron highlands','กลันตัน','ตรังกานู','ปะหัง'],
+  'East Malaysia':['sabah','kota kinabalu','sandakan','tawau','lahad datu','keningau','sarawak','kuching','miri','sibu','bintulu','labuan','ซาบาห์','ซาราวัก']
+};
+const STATUS = {pending:['Pending','b-pending'], change_pending:['Change pending','b-change'], approved:['Confirmed','b-approved'], rejected:['Rejected','b-rejected'], cancelled:['Cancelled','b-cancelled']};
+const ACTIVE = ['pending', 'change_pending', 'approved'];
+const FIELD_LABEL = {farm_name:'Farm', farm_code:'Farm code', location:'Location', cust_type:'Customer type', region:'Region', contact:'Contact', phone:'Phone', email:'Email', sales_rep:'Sales rep', po_ref:'PO / reference', delivery_date:'Delivery date', slot:'Time', flex_before:'Shift earlier', flex_after:'Shift later', houses:'Houses', qty:'Quantity', tol_plus:'+%', tol_minus:'−%', breed:'Breed', sex:'Sex', vaccines:'Vaccines', note:'Notes'};
+const FC_MIN = 7, FC_MAX = 28;
+const FC_LABEL = {ok:'Entered', stale:'Review due', due:'Not entered', soon:'Due soon', last:'Last day', overdue:'Overdue', early:'Not open yet', past:'Passed', closed:'Closed'};
+const STD = 'standard · ประมาณการมาตรฐาน';
+const FC_PENDING = ['due', 'soon', 'last', 'overdue', 'stale'], FC_URGENT = ['soon', 'last', 'overdue'];
+const BOOKING_ROLES = ['sales', 'planner', 'approver', 'hatchery', 'admin'];
+
+const pad = n => String(n).padStart(2, '0');
+const toUTC = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const isoOf = t => new Date(t).toISOString().slice(0, 10);
+const addDays = (s, n) => isoOf(toUTC(s) + n * 864e5);
+const diff = (a, b) => Math.round((toUTC(a) - toUTC(b)) / 864e5);
+const dowOf = s => new Date(toUTC(s)).getUTCDay();
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DOW_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const DOW_TH = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+const th = s => s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : '–';
+const thDow = s => DOW[dowOf(s)] + ' ' + th(s);
+const dd = s => `${DOW[dowOf(s)]} ${th(s).slice(0, 5)}`;
+const stamp = ts => { if (!ts) return '–'; const d = new Date(ts); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const todayMYT = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
+const isoWeek = s => { const t = new Date(toUTC(s)); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y = Date.UTC(t.getUTCFullYear(), 0, 1); return Math.ceil(((t - y) / 864e5 + 1) / 7); };
+const weekStart = s => addDays(s, -dowOf(s));
+const weekNo = s => isoWeek(addDays(weekStart(s), 1));
+const nf = n => Number(n || 0).toLocaleString('en-US');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+const $ = id => document.getElementById(id);
+
+function regionOf(text) {
+  const t = ' ' + String(text || '').toLowerCase().replace(/\bsg\.?\s*/g, 'sungai ').replace(/\s+/g, ' ') + ' ';
+  let best = null;
+  for (const r in REGIONS) for (const kw of REGIONS[r]) {
+    const hit = /[^\x00-\x7f]/.test(kw) ? t.includes(kw) : new RegExp('(^|[^a-z])' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z]|$)').test(t);
+    if (hit && (!best || kw.length > best.kw.length)) best = {region: r, kw};
+  }
+  return best;
+}
+
+function windowFor(deliveryDate, today) {
+  const lead = diff(deliveryDate, today);
+  const state = lead >= 28 ? 'open' : lead >= 23 ? 'late' : lead >= 0 ? 'closed' : 'past';
+  return {state, lead};
+}
+
+const rolesOf = p => (p && p.booking_roles) || [];
+const hasBookingRole = (p, r) => !!p && (p.role === 'admin' || rolesOf(p).includes('admin') || rolesOf(p).includes(r));
+const isPlanning = p => hasBookingRole(p, 'planner') || hasBookingRole(p, 'approver');
+const hasAnyBookingRole = p => !!p && (p.role === 'admin' || rolesOf(p).some(r => BOOKING_ROLES.includes(r)));
+const canEditForecast = (p, h) => isPlanning(p) || (hasBookingRole(p, 'hatchery') && p.hatchery_name === h);
+
+// Mirrors decide_booking: a late booking, or any parked change request (always
+// created inside the late window), needs the approver role.
+const needsApprover = b => b.change_request ? Number(b.change_request.lead) < 28 : !!b.is_late;
+
+const ACTION_RULES = [
+  {action: 'edit',    when: c => ['pending', 'approved'].includes(c.b.status) && c.canChange && ['open', 'late'].includes(c.win.state)},
+  {action: 'cancel',  when: c => ['pending', 'approved'].includes(c.b.status) && c.canChange && ['open', 'late'].includes(c.win.state)},
+  {action: 'approve', when: c => ['pending', 'change_pending'].includes(c.b.status) && c.canDecide},
+  {action: 'reject',  when: c => ['pending', 'change_pending'].includes(c.b.status) && c.canDecide},
+  {action: 'confirm', when: c => c.b.status === 'approved' && (c.planning || c.owner)},
+  {action: 'allocate', when: c => c.b.status === 'approved' && c.planning && c.win.lead >= 0},
+  {action: 'move',    when: c => ['pending', 'approved'].includes(c.b.status) && !c.b.change_request && c.planning && c.win.lead >= 0},
+];
+function allowedActions(booking, profile, today) {
+  const planning = isPlanning(profile), owner = booking.created_by === profile.id;
+  const ctx = {
+    b: booking, win: windowFor(booking.delivery_date, today), planning, owner,
+    canChange: planning || (hasBookingRole(profile, 'sales') && owner),
+    canDecide: needsApprover(booking) ? hasBookingRole(profile, 'approver') : planning,
+  };
+  return new Set(ACTION_RULES.filter(r => r.when(ctx)).map(r => r.action));
+}
+
+const TABS = [
+  {id: 'new', label: 'New booking', icon: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>', allow: p => hasBookingRole(p, 'sales') || isPlanning(p)},
+  {id: 'bookings', label: 'Bookings', icon: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>', allow: p => hasAnyBookingRole(p)},
+  {id: 'approvals', label: 'Approvals', icon: '<path d="M4 12l5 5L20 6"/>', allow: p => isPlanning(p)},
+  {id: 'forecast', label: 'Production forecast', icon: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', allow: p => hasBookingRole(p, 'hatchery') || isPlanning(p)},
+  {id: 'capacity', label: 'Capacity calendar', icon: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', allow: p => hasAnyBookingRole(p)},
+];
+
+const state = {
+  user: null, profile: null, today: todayMYT(), tab: null,
+  hatcheries: [], breeds: [], customers: [], contacts: {}, schedule: {},
+  bookings: [], allocs: {}, cap: {},
+  list: {filter: '', q: '', mine: false},
+  form: {editId: null, regionSrc: '', farmKey: null},
+  fc: {h: '', range: 'window', byKey: {}},
+  calStart: null, focusDate: null,
+};
+
+let sb = null;
+const visibleTabs = () => TABS.filter(t => t.allow(state.profile));
+const breedName = code => (state.breeds.find(b => b.code === code) || {}).name || code || '–';
+const hatch = name => state.hatcheries.find(h => h.name === name) || {};
+const isGP = name => hatch(name).hatchery_type === 'gp';
+// state.schedule[hatchery][dow] exists only on weekdays the hatchery produces;
+// its value is the standard daily figure, or null when there is none (Kota).
+// Set date and delivery date share a weekday, so both are looked up here.
+const produces = (h, date) => dowOf(date) in (state.schedule[h] || {});
+const nominalFor = (h, date) => produces(h, date) ? state.schedule[h][dowOf(date)] : null;
+// Mirrors public.is_delivery_day: a weekday on which a broiler hatchery has a
+// standard figure. Sales may book only these days; Kota's other days are
+// reached only through a Planning move.
+const isDeliveryDow = dow => state.hatcheries.some(h => !isGP(h.name) && (state.schedule[h.name] || {})[dow] != null);
+const isDeliveryDay = date => isDeliveryDow(dowOf(date));
+const deliveryDaysText = () => [1, 2, 3, 4, 5, 6, 0].filter(isDeliveryDow).map(d => DOW[d]).join(', ');
+const nextDeliveryDay = d => [...Array(7)].map((_, i) => addDays(d, i)).find(isDeliveryDay) || d;
+const allocsOf = id => state.allocs[id] || [];
+const allocText = id => { const p = allocsOf(id); return p.length > 1 ? p.map(x => `${x.hatchery_name} ${nf(x.qty)}`).join(' + ') : (p[0] ? p[0].hatchery_name : ''); };
+const allocSum = id => allocsOf(id).reduce((s, a) => s + a.qty, 0);
+const findBooking = id => state.bookings.find(b => b.id === id);
+const awaitingDecision = b => b.status === 'pending' || b.status === 'change_pending';
+const needsAllocation = b => b.status === 'approved' && b.delivery_date >= state.today && allocSum(b.id) !== b.qty;
+
+function toast(t, err) {
+  const el = $('toast'); el.textContent = t; el.classList.toggle('err', !!err); el.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), err ? 6000 : 2600);
+}
+async function rpc(name, args) {
+  const {data, error} = await sb.rpc(name, args);
+  if (error) throw error;
+  return data;
+}
+async function attempt(fn) {
+  try { return {ok: true, data: await fn()}; }
+  catch (e) { toast(e.message || String(e), true); return {ok: false}; }
+}
+async function rows(query) {
+  const {data, error} = await query;
+  if (error) throw error;
+  return data || [];
+}
+
+function openDlg(title, body, actions) {
+  $('dlgT').textContent = title; $('dlgB').innerHTML = body;
+  $('dlgF').innerHTML = ''; $('dlgF').hidden = !actions.length;
+  actions.forEach(([t, c, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (c || ''); b.textContent = t; b.onclick = fn; $('dlgF').appendChild(b); });
+  if (!$('dlg').open) $('dlg').showModal();
+}
+const closeDlg = () => $('dlg').close();
+
+
+async function loadSchedule() {
+  const sc = await rows(sb.from('hatchery_schedule').select('*'));
+  state.schedule = {};
+  sc.forEach(s => (state.schedule[s.hatchery_name] = state.schedule[s.hatchery_name] || {})[s.dow] = s.nominal);
+}
+async function loadLookups() {
+  const [hs, br, ct] = await Promise.all([
+    rows(sb.from('hatcheries').select('*').eq('active', true).order('sort_order', {ascending: true})),
+    rows(sb.from('breeds').select('*').eq('active', true).order('code')),
+    rows(sb.from('hatchery_contacts').select('*')),
+    loadSchedule(),
+  ]);
+  state.hatcheries = hs; state.breeds = br;
+  state.contacts = Object.fromEntries(ct.map(c => [c.hatchery_name, c]));
+  state.customers = await loadCustomers();
+}
+async function loadCustomers() {
+  const full = await sb.from('customers').select('customer_name,customer_code,customer_type,farm_location').order('customer_name');
+  if (!full.error) return full.data || [];
+  const basic = await sb.from('customers').select('customer_name,customer_code,customer_type').order('customer_name');
+  return basic.data || [];
+}
+async function loadBookings() {
+  const [bk, al] = await Promise.all([
+    rows(sb.from('bookings').select('*').order('delivery_date', {ascending: true})),
+    rows(sb.from('booking_allocations').select('*')),
+  ]);
+  state.bookings = bk;
+  state.allocs = {};
+  al.forEach(a => (state.allocs[a.booking_id] = state.allocs[a.booking_id] || []).push(a));
+  Object.values(state.allocs).forEach(p => p.sort((x, y) => y.qty - x.qty));
+  // needsMoving reads an off-day's forecasts from state.cap, wherever the booking is shown.
+  const off = [...new Set(bk.filter(b => ACTIVE.includes(b.status) && b.delivery_date >= state.today && !isDeliveryDay(b.delivery_date)).map(b => b.delivery_date))].sort();
+  if (off.length) await ensureCapacity(off[0], off[off.length - 1]);
+}
+// Fetches only dates missing from state.cap. reloadTab and showTab empty the
+// cache, so each view load and each write reads the numbers fresh.
+async function ensureCapacity(from, to) {
+  if (!from || !to || from > to) return;
+  const missing = [];
+  for (let d = from; d <= to; d = addDays(d, 1)) if (!state.cap[d]) missing.push(d);
+  if (!missing.length) return;
+  const a = missing[0], z = missing[missing.length - 1];
+  const [sup, bk] = await Promise.all([
+    rows(sb.rpc('supply_daily', {from_date: a, to_date: z})),
+    rows(sb.from('v_booked_daily').select('*').gte('delivery_date', a).lte('delivery_date', z)),
+  ]);
+  for (let d = a; d <= z; d = addDays(d, 1)) state.cap[d] = {per: {}, supply: 0, booked: 0, bookedBy: {}};
+  sup.forEach(r => {
+    const c = state.cap[r.delivery_date]; if (!c) return;
+    c.per[r.hatchery_name] = {supply: r.supply, source: r.source, no_set: r.no_set};
+    c.supply += r.supply;
+  });
+  bk.forEach(r => {
+    const c = state.cap[r.delivery_date]; if (!c) return;
+    c.booked += r.qty;
+    const k = r.hatchery_name || '';
+    c.bookedBy[k] = (c.bookedBy[k] || 0) + r.qty;
+  });
+}
+// c.supply (forecast, else standard) drives the booking form and Approvals,
+// where bookings come before most forecasts. The calendar counts forecast only.
+function supplyLabel(c) {
+  const src = new Set(Object.values(c.per).map(p => p.source));
+  return src.has('forecast') ? (src.has('nominal') ? `Forecast + ${STD}` : 'Forecast') : src.has('nominal') ? STD : 'No production';
+}
+const capCell = (c, h) => ({...(c.per[h] || {supply: 0, source: 'closed', no_set: false}), booked: c.bookedBy[h] || 0});
+const dayCells = c => [...state.hatcheries.map(h => capCell(c, h.name)), {booked: c.bookedBy[''] || 0, supply: 0, source: 'unallocated'}];
+// waitN counts hatcheries that still owe a forecast and have a standard figure
+// behind it. While any remain, booked vs forecast says nothing about overbooking.
+function tally(cells) {
+  return cells.reduce((t, x) => {
+    t.booked += x.booked;
+    if (x.source === 'forecast') { t.fc += x.supply; t.fcN++; }
+    else if (x.source === 'nominal' && x.supply > 0) t.waitN++;
+    return t;
+  }, {booked: 0, fc: 0, fcN: 0, waitN: 0});
+}
+const tallyOver = t => t.fcN > 0 && !t.waitN && t.booked > t.fc;
+const tallyText = t => `${nf(t.booked)} / ${t.fcN ? nf(t.fc) : '–'}`;
+const freeAt = (c, h) => c.per[h].supply - (c.bookedBy[h] || 0);
+// Off a delivery day the only supply is a forecast (Kota's extra days, an
+// exceptional setting), so these are the hatcheries with chicks that day.
+const forecastProducers = d => { const c = state.cap[d]; return c ? state.hatcheries.map(h => h.name).filter(h => c.per[h] && c.per[h].source === 'forecast' && c.per[h].supply > 0) : []; };
+// Mirrors public.has_production. The date must be in state.cap.
+const hasProduction = d => isDeliveryDay(d) || forecastProducers(d).length > 0;
+// A waiting cancellation, or an edit onto a delivery day, already fixes the date.
+const crFixesDate = b => { const cr = b.change_request; return !!cr && (cr.type === 'cancel' || !!(cr.data && cr.data.delivery_date && isDeliveryDay(cr.data.delivery_date))); };
+const needsMoving = b => ACTIVE.includes(b.status) && b.delivery_date >= state.today && !hasProduction(b.delivery_date) && !crFixesDate(b);
+const MOVE_BADGE = '<span class="badge b-move">Needs moving · ต้องย้ายวัน</span>';
+const moveBtn = (b, label = 'Move') => allowedActions(b, state.profile, state.today).has('move') ? ` <button type="button" class="btn sm" data-act="move" data-id="${esc(b.id)}">${label}</button>` : '';
+function extraDayText(d) {
+  const c = state.cap[d], ps = forecastProducers(d);
+  return `${ps.join(' + ')} chicks available · ย้ายลูกค้ามารับวันนี้ · ${ps.map(h => `${ps.length > 1 ? h + ' ' : ''}${nf(freeAt(c, h))} free`).join(' · ')}`;
+}
+
+async function loadForecasts() {
+  const from = addDays(state.today, -14), to = addDays(state.today, 35);
+  const fcs = await rows(sb.from('forecasts').select('*').gte('set_date', from).lte('set_date', to));
+  const ids = fcs.map(f => f.id);
+  const [lines, revs, daily] = ids.length ? await Promise.all([
+    rows(sb.from('forecast_lines').select('*').in('forecast_id', ids).order('id', {ascending: true})),
+    rows(sb.from('forecast_revisions').select('*').in('forecast_id', ids).order('at', {ascending: true})),
+    rows(sb.from('v_forecast_daily').select('*').gte('set_date', from).lte('set_date', to)),
+  ]) : [[], [], []];
+  const byKey = {};
+  fcs.forEach(f => byKey[`${f.hatchery_name}|${f.set_date}`] = {row: f, lines: [], revisions: [], daily: null});
+  const byId = Object.fromEntries(fcs.map(f => [f.id, byKey[`${f.hatchery_name}|${f.set_date}`]]));
+  lines.forEach(l => byId[l.forecast_id] && byId[l.forecast_id].lines.push(l));
+  revs.forEach(r => byId[r.forecast_id] && byId[r.forecast_id].revisions.push(r));
+  daily.forEach(v => { const e = byKey[`${v.hatchery_name}|${v.set_date}`]; if (e) e.daily = v; });
+  state.fc.byKey = byKey;
+}
+
+const TAB_LOAD = {
+  new: async () => { await loadBookings(); const d = $('delivery_date').value; if (d) await ensureCapacity(addDays(d, -7), addDays(d, 7)); },
+  bookings: loadBookings,
+  approvals: async () => {
+    await loadBookings();
+    const dates = state.bookings.filter(b => awaitingDecision(b) || needsAllocation(b))
+      .flatMap(b => [b.delivery_date, b.change_request && b.change_request.data && b.change_request.data.delivery_date]).filter(Boolean).sort();
+    if (dates.length) await ensureCapacity(dates[0], dates[dates.length - 1]);
+  },
+  // Bookings load on every tab: the Approvals count in the nav reads them.
+  forecast: () => Promise.all([loadForecasts(), loadBookings()]),
+  capacity: async () => { await loadBookings(); const s = calStart(); await ensureCapacity(s, addDays(s, 41)); },
+};
+const TAB_RENDER = {new: updateSummary, bookings: renderList, approvals: renderApprovals, forecast: renderForecast, capacity: renderCal};
+
+async function showTab(id) {
+  const tabs = visibleTabs();
+  const tab = tabs.find(t => t.id === id) || tabs[0];
+  state.tab = tab.id;
+  TABS.forEach(t => $('v-' + t.id).hidden = t.id !== tab.id);
+  renderNav();
+  state.cap = {};
+  try { await TAB_LOAD[tab.id](); } catch (e) { toast(e.message || String(e), true); }
+  renderNav(); TAB_RENDER[tab.id]();
+}
+async function reloadTab() {
+  state.cap = {};
+  await TAB_LOAD[state.tab]();
+  renderNav(); TAB_RENDER[state.tab]();
+}
+const afterWrite = () => reloadTab().catch(e => toast(e.message || String(e), true));
+function renderNav() {
+  const n = state.bookings.filter(b => awaitingDecision(b) || needsAllocation(b)).length;
+  $('nav').innerHTML = visibleTabs().map(t => `<a href="#${t.id}" data-v="${t.id}" class="${t.id === state.tab ? 'on' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${t.icon}</svg>${t.label}${t.id === 'approvals' && n ? `<span class="n">${n}</span>` : ''}</a>`).join('');
+}
+
+let refreshTimer = null;
+function scheduleRefresh() {
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(() => {
+    const a = document.activeElement;
+    // A full re-render would wipe what the user is typing in a card or dialog.
+    if ($('dlg').open || (a && a.closest && a.closest('main') && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && state.tab !== 'new')) { setTimeout(scheduleRefresh, 2400); return; }
+    reloadTab().catch(() => {});
+  }, 600);
+}
+
+
+function fillFormSelects() {
+  const opts = (list, ph) => (ph ? `<option value="">${ph}</option>` : '') + list.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  $('cust_type').innerHTML = opts(CUST_TYPES, 'Select type');
+  $('region').innerHTML = opts(Object.keys(REGIONS), 'Select region');
+  $('slot').innerHTML = opts(SLOTS);
+  renderSex();
+  $('breed').innerHTML = state.breeds.map(b => `<option value="${esc(b.code)}">${esc(b.name)}</option>`).join('');
+  $('vac').innerHTML = VACCINES.map(v => `<label class="chip"><input type="checkbox" value="${esc(v)}">${esc(v)}</label>`).join('');
+  $('farmList').innerHTML = state.customers.map(c => `<option value="${esc(c.customer_name)}">${esc(c.farm_location || c.customer_code || '')}</option>`).join('');
+}
+function renderSex(want = $('sex').value) {
+  const list = sexesFor($('cust_type').value);
+  $('sex').innerHTML = list.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  $('sex').value = list.includes(want) ? want : list[0];
+}
+function farmMatch() {
+  const v = $('farm_name').value.trim().toLowerCase();
+  if (!v) return null;
+  const customer = state.customers.find(c => (c.customer_name || '').toLowerCase() === v) || null;
+  const last = state.bookings.filter(b => (b.farm_name || '').toLowerCase() === v).sort((a, b) => b.created_at.localeCompare(a.created_at))[0] || null;
+  return customer || last ? {key: v, customer, last} : null;
+}
+function vacHistHtml(m) {
+  const vs = m && m.last ? m.last.vaccines : [];
+  $('vacHist').innerHTML = vs.length
+    ? `<span class="muted" style="font-size:13px;align-self:center">This farm’s last vaccine programme:</span>` + vs.map(v => `<span class="chip hist">${esc(v)}</span>`).join('') + `<button type="button" class="btn sm" id="useHist">Use same programme</button>`
+    : `<span class="muted" style="font-size:13px">${m ? 'No vaccine history.' : 'New farm, no vaccine history.'} Choose the programme below.</span>`;
+  const u = $('useHist'); if (u) u.onclick = () => { setVaccines(vs); updateSummary(); };
+}
+function applyFarm(m, keepQty) {
+  state.form.farmKey = m.key;
+  const c = m.customer, l = m.last;
+  $('farm_code').value = (c && c.customer_code) || (l && l.farm_code) || '';
+  const type = (c && c.customer_type) || (l && l.cust_type);
+  $('cust_type').value = CUST_TYPES.includes(type) ? type : ''; renderSex();
+  $('location').value = (c && c.farm_location) || (l && l.location) || '';
+  if (l) {
+    ['contact', 'phone', 'email'].forEach(k => $(k).value = l[k] || '');
+    if (!keepQty) { $('breed').value = l.breed; setHouses(l.houses); setVaccines(l.vaccines); }
+  }
+  $('farmHint').textContent = [c ? `Existing farm${c.customer_code ? ' · ' + c.customer_code : ''}` : 'Booked before', l ? `last delivery ${th(l.delivery_date)} · ${l.houses.length} houses · ${breedName(l.breed)}` : ''].filter(Boolean).join(' · ');
+  state.form.regionSrc = ''; detectRegion();
+  if (l && l.region && !$('region').value) { $('region').value = l.region; state.form.regionSrc = 'manual'; detectRegion(); }
+  vacHistHtml(m);
+}
+function clearFarmFields() {
+  $('farm_code').value = ''; $('cust_type').value = ''; renderSex();
+  ['location', 'contact', 'phone', 'email'].forEach(k => $(k).value = '');
+  $('region').value = ''; state.form.regionSrc = ''; $('regionHint').textContent = ''; setVaccines([]);
+}
+function onFarmInput() {
+  const m = farmMatch(), v = $('farm_name').value.trim();
+  if (m) { if (state.form.farmKey !== m.key) applyFarm(m); }
+  else {
+    if (state.form.farmKey) clearFarmFields();
+    state.form.farmKey = null;
+    $('farmHint').textContent = v ? 'New farm: fill in the contact details below' : '';
+    vacHistHtml(null);
+  }
+  updateSummary();
+}
+function detectRegion() {
+  const loc = $('location').value.trim(), r = regionOf(loc), hint = $('regionHint');
+  if (state.form.regionSrc === 'manual') { hint.textContent = r && r.region !== $('region').value ? `Selected manually (detected: ${r.region})` : 'Selected manually'; return; }
+  if (r) { $('region').value = r.region; state.form.regionSrc = 'auto'; hint.textContent = `Auto-detected from “${r.kw}”`; }
+  else { $('region').value = ''; state.form.regionSrc = ''; hint.textContent = loc ? 'Couldn’t detect the region; please select it' : ''; }
+}
+const setVaccines = list => document.querySelectorAll('#vac input').forEach(i => i.checked = (list || []).includes(i.value));
+function setHouses(houses) {
+  $('houseCount').value = houses.length; $('totalBirds').value = houses.reduce((s, h) => s + h.birds, 0);
+  buildHouses(houses);
+}
+function buildHouses(houses) {
+  $('houses').innerHTML = houses.map(r => `<div class="house"><input class="nm" value="${esc(r.name)}" aria-label="House name"><input type="number" min="0" step="100" value="${r.birds || ''}" aria-label="Birds"></div>`).join('');
+}
+function splitHouses() {
+  const n = Math.max(1, Math.min(40, +$('houseCount').value || 1));
+  const total = Math.max(0, Math.round(+$('totalBirds').value || 0)), base = Math.floor(total / n), extra = total - base * n;
+  const names = readHouses().map(h => h.name);
+  buildHouses([...Array(n)].map((_, i) => ({name: names[i] || `House ${i + 1}`, birds: base + (i < extra ? 1 : 0)})));
+}
+const readHouses = () => [...document.querySelectorAll('#houses .house')].map(el => { const [a, b] = el.querySelectorAll('input'); return {name: a.value.trim(), birds: Math.round(+b.value || 0)}; });
+
+function readPayload() {
+  const p = {};
+  document.querySelectorAll('#bkForm [data-k]').forEach(el => p[el.dataset.k] = el.dataset.num ? Number(el.value || 0) : el.value.trim());
+  p.houses = readHouses();
+  p.vaccines = [...document.querySelectorAll('#vac input:checked')].map(i => i.value);
+  return p;
+}
+const qtyOf = p => p.houses.reduce((s, h) => s + h.birds, 0);
+const editingBooking = () => state.form.editId ? findBooking(state.form.editId) : null;
+function effectiveWindow(p) {
+  const w = windowFor(p.delivery_date, state.today), e = editingBooking();
+  if (!e) return w;
+  const cur = windowFor(e.delivery_date, state.today);
+  return cur.lead < w.lead ? cur : w;
+}
+
+function loadForm(b) {
+  document.querySelectorAll('#bkForm [data-k]').forEach(el => { if (b[el.dataset.k] !== undefined) el.value = b[el.dataset.k] ?? ''; });
+  $('late_reason').value = '';
+  state.form.farmKey = (b.farm_name || '').toLowerCase();
+  $('farmHint').textContent = ''; vacHistHtml(farmMatch());
+  state.form.regionSrc = ''; detectRegion();
+  if (b.region && b.region !== $('region').value) { $('region').value = b.region; state.form.regionSrc = 'manual'; detectRegion(); }
+  renderSex(b.sex); setHouses(b.houses); setVaccines(b.vaccines);
+}
+function resetForm() {
+  state.form.editId = null; $('formTitle').textContent = 'New DOC booking';
+  state.form.farmKey = null;
+  document.querySelectorAll('#bkForm [data-k]').forEach(el => { if (!el.dataset.num) el.value = ''; });
+  clearFarmFields(); $('farmHint').textContent = ''; vacHistHtml(null);
+  $('slot').value = SLOTS[0]; renderSex('No Sexing'); if (state.breeds[0]) $('breed').value = state.breeds[0].code;
+  $('sales_rep').value = (state.profile && (state.profile.name || state.profile.email)) || '';
+  $('houseCount').value = 1; $('totalBirds').value = ''; $('houses').innerHTML = ''; splitHouses();
+  $('delivery_date').value = nextDeliveryDay(addDays(state.today, 30));
+  $('tol_plus').value = 2; $('tol_minus').value = 2; $('flex_before').value = 1; $('flex_after').value = 2;
+}
+function startEdit(id) {
+  const b = findBooking(id); if (!b) return;
+  closeDlg();
+  resetForm();
+  state.form.editId = id; loadForm(b);
+  $('formTitle').textContent = `Edit booking ${b.id}`;
+  location.hash = '#new';
+  if (windowFor(b.delivery_date, state.today).state === 'late') toast('Inside the 23–27 day window: changes will be sent as an approval request');
+}
+
+function renderRuler(delivery) {
+  const el = $('ruler');
+  if (!delivery) { el.innerHTML = ''; return; }
+  const w = windowFor(delivery, state.today), start = addDays(delivery, -35);
+  let cells = '';
+  for (let i = 0; i < 36; i++) { const lead = 35 - i; cells += `<i class="${lead === 0 ? 'd' : lead >= 28 ? 'o' : lead >= 23 ? 'l' : 'c'}" title="${th(addDays(start, i))} · ${lead} days left"></i>`; }
+  const pos = Math.max(0, Math.min(35, diff(state.today, start)));
+  const msgs = {
+    open: `<b>${w.lead}</b> days before delivery. Standard booking is open until <b>${th(addDays(delivery, -28))}</b>`,
+    late: `<b>${w.lead}</b> days left, inside the 23–27 day window. Needs an authorised approval request (until ${th(addDays(delivery, -23))})`,
+    closed: `<b>${w.lead}</b> days left, under 23 days. Bookings and changes are closed; contact Planning directly`,
+    past: 'The selected date has passed'};
+  el.innerHTML = `<div class="ruler-head"><span>Today ${th(state.today)}</span><span>Delivery ${thDow(delivery)}</span></div>
+    <div class="track">${cells}<span class="egg" style="left:${((pos + .5) / 36) * 100}%" title="Today"></span></div>
+    <div class="ruler-legend"><div class="o">Standard until ${th(addDays(delivery, -28))}</div><div class="l">Approval ${th(addDays(delivery, -27))}–${th(addDays(delivery, -23))}</div><div class="c">Closed from ${th(addDays(delivery, -22))}</div></div>
+    <div class="state ${w.state}">${msgs[w.state]}</div>
+    <div class="note-box">Eggs must be set around <b>${thDow(addDays(delivery, -21))}</b> (week ${weekNo(addDays(delivery, -21))} → chicks hatch in week ${weekNo(delivery)})</div>`;
+}
+const REQUIRED = 'Required · จำเป็น';
+// Mirrors _booking_build: only a new or changed date must be a delivery day,
+// so a booking Planning moved to a Kota day can still be edited.
+const bookableDate = d => isDeliveryDay(d) || (editingBooking() || {}).delivery_date === d;
+function missingFields(p, w) {
+  const miss = ['farm_name', 'cust_type', 'region', 'phone', 'sales_rep', 'delivery_date'].filter(k => !p[k]).map(k => [k, REQUIRED]);
+  if (p.delivery_date && !bookableDate(p.delivery_date)) miss.push(['delivery_date', `Not a delivery day · ไม่ใช่วันส่งลูกไก่ — customers book ${deliveryDaysText()}`, 'wrong']);
+  if (p.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) miss.push(['email', 'Enter a valid email']);
+  if (!qtyOf(p)) miss.push(['totalBirds', REQUIRED]);
+  else if (p.houses.some(h => !h.name || h.birds <= 0)) miss.push(['houses', 'Each house needs a name and birds above 0']);
+  if (!p.vaccines.length) miss.push(['vac', 'At least one vaccine']);
+  if (w.state === 'late' && !p.late_reason) miss.push(['late_reason', 'Reason required for late booking']);
+  return miss;
+}
+function flagMissing(miss) {
+  document.querySelectorAll('#bkForm .miss').forEach(el => { el.classList.remove('miss', 'wrong'); delete el.dataset.miss; });
+  miss.forEach(([id, msg, kind]) => { const el = $(id), wrap = el.closest('.f') || el; wrap.classList.add('miss'); if (kind) wrap.classList.add(kind); wrap.dataset.miss = msg; });
+}
+function renderSteps(p, w, dateOk) {
+  const done = [!!(p.farm_name && p.cust_type && p.region && p.phone && p.sales_rep), dateOk && (w.state === 'open' || w.state === 'late'), qtyOf(p) > 0, p.vaccines.length > 0, w.state !== 'late' || !!p.late_reason];
+  $('steps').innerHTML = ['Farm', 'Delivery date', 'Quantity', 'Breed & vaccines', 'Notes'].map((n, i) => `<li><button type="button" data-act="step" data-id="${i + 1}" class="${done[i] ? 'done' : ''}"><span>${done[i] ? '✓' : i + 1}</span>${n}</button></li>`).join('');
+}
+function altDates(p, qty) {
+  const alts = [];
+  for (let k = -p.flex_before; k <= p.flex_after; k++) {
+    if (!k) continue;
+    const dt = addDays(p.delivery_date, k), ww = windowFor(dt, state.today), cc = state.cap[dt];
+    if (cc && isDeliveryDay(dt) && (ww.state === 'open' || ww.state === 'late') && cc.booked + qty <= cc.supply) alts.push({dt, ww, k});
+  }
+  return alts.sort((a, b) => Math.abs(a.k) - Math.abs(b.k) || a.k - b.k);
+}
+function updateSummary() {
+  const p = readPayload(), qty = qtyOf(p), editing = editingBooking();
+  renderRuler(p.delivery_date);
+  const w = p.delivery_date ? effectiveWindow(p) : {state: 'none', lead: 0};
+  const dateOk = !p.delivery_date || bookableDate(p.delivery_date);
+  $('ddHint').textContent = `${p.delivery_date ? DOW_LONG[dowOf(p.delivery_date)] + ' · ' : ''}Delivery days ${deliveryDaysText()}`;
+  $('reasonWrap').hidden = w.state !== 'late';
+  const minQ = Math.round(qty * (1 - p.tol_minus / 100)), maxQ = Math.round(qty * (1 + p.tol_plus / 100));
+  let capHtml = '';
+  const c = p.delivery_date && state.cap[p.delivery_date];
+  const altsHtml = () => { const alts = altDates(p, qty); return alts.length ? `<div class="alts">${alts.map(a => `<button type="button" class="btn sm" data-act="alt" data-id="${a.dt}">${thDow(a.dt)}${a.ww.state === 'late' ? ' (needs approval)' : ''}</button>`).join('')}</div>` : ''; };
+  if (!dateOk) {
+    const dow = dowOf(p.delivery_date), alts = altsHtml();
+    capHtml = `<div style="margin-top:12px"><div class="state closed">No delivery on ${DOW_LONG[dow]} · ไม่ส่งลูกไก่วัน${DOW_TH[dow]}. ${alts ? 'Nearest delivery days within the customer’s flexibility:' : 'No delivery day with free capacity within the customer’s flexibility.'}</div>${alts}</div>`;
+  } else if (c) {
+    const own = editing && ACTIVE.includes(editing.status) && editing.delivery_date === p.delivery_date ? editing.qty : 0;
+    const after = c.booked - own + qty, pct = c.supply ? Math.min(100, after / c.supply * 100) : 100;
+    capHtml = `<div style="margin-top:12px"><div class="sum-row" style="border:0;padding-bottom:0"><span>Capacity all hatcheries ${th(p.delivery_date)}</span><span>${nf(after)} / ${nf(c.supply)}</span></div>
+      <div class="bar"><i class="${after > c.supply ? 'x' : pct > 85 ? 'w' : ''}" style="width:${pct}%"></i></div><div class="src">${supplyLabel(c)} · set ${th(addDays(p.delivery_date, -21))}</div>`;
+    if (after > c.supply) {
+      const alts = altsHtml();
+      capHtml += `<div class="state closed" style="margin-top:6px">This date is full. ${alts ? 'Dates available within the customer’s flexibility:' : 'No free dates within the customer’s flexibility.'}</div>${alts}`;
+    }
+    capHtml += '</div>';
+  }
+  let btnTxt = 'Submit booking', btnCls = 'pri', dis = false, why = '';
+  if (!p.delivery_date) { dis = true; why = 'Choose a delivery date'; }
+  else if (!dateOk) { dis = true; why = 'Choose a delivery day'; }
+  else if (w.state === 'closed' || w.state === 'past') { dis = true; btnTxt = editing ? 'Can’t be changed' : 'Closed for this date'; }
+  else if (w.state === 'late') { btnTxt = editing ? 'Send change request for approval' : 'Send late-booking request'; btnCls = 'warn'; }
+  else if (editing) btnTxt = 'Save changes';
+  if (!dis && !qty) { dis = true; why = 'Enter the number of birds'; }
+  const miss = missingFields(p, w);
+  flagMissing(miss);
+  if (miss.length) dis = true;
+  const still = why || (miss.length ? `${miss.length} field${miss.length > 1 ? 's' : ''} still needed` : '');
+  renderSteps(p, w, dateOk);
+  const ST = dateOk ? {open: 'Open for booking', late: 'Approval request needed', closed: 'Closed for this date', past: 'Date has passed', none: 'Choose a delivery date'}[w.state] : 'Not a delivery day';
+  $('summary').innerHTML = `<h3>Booking summary</h3><div class="sum-state ${dateOk ? w.state : 'closed'}">${ST}${p.delivery_date && w.state !== 'past' ? ` · ${w.lead} days left` : ''}</div>
+    <div class="big">${nf(qty)}</div><div class="muted" style="font-size:13px">birds in ${p.houses.length} houses</div>
+    <div style="margin-top:10px">
+    <div class="sum-row"><span>Accepted range</span><span>${nf(minQ)} – ${nf(maxQ)}</span></div>
+    <div class="sum-row"><span>Farm</span><span>${esc(p.farm_name || '–')}</span></div>
+    <div class="sum-row"><span>Delivery</span><span>${th(p.delivery_date)}</span></div>
+    <div class="sum-row"><span>Flexibility</span><span>−${p.flex_before} / +${p.flex_after} days</span></div>
+    <div class="sum-row"><span>Breed</span><span>${esc(breedName(p.breed))}</span></div>
+    <div class="sum-row"><span>Vaccines</span><span>${p.vaccines.length} selected</span></div></div>
+    ${capHtml}
+    <button class="btn ${btnCls} block" type="button" data-act="submit" ${dis ? 'disabled' : ''}>${btnTxt}</button>
+    ${still ? `<div class="muted" style="font-size:12px;text-align:center;margin-top:6px">${still}</div>` : ''}
+    ${editing ? `<button class="btn block" type="button" data-act="discard">Discard changes</button>` : ''}`;
+}
+let capTimer = null;
+function onDeliveryChange() {
+  updateSummary();
+  clearTimeout(capTimer);
+  capTimer = setTimeout(async () => {
+    const d = $('delivery_date').value; if (!d) return;
+    try { await ensureCapacity(addDays(d, -7), addDays(d, 7)); updateSummary(); } catch (e) { toast(e.message || String(e), true); }
+  }, 300);
+}
+async function submitForm() {
+  const p = readPayload(), w = effectiveWindow(p), editing = editingBooking();
+  const {late_reason, ...fields} = p;
+  if (editing) {
+    const r = await attempt(() => rpc('edit_booking', {p_id: editing.id, payload: fields, reason: late_reason || null}));
+    if (!r.ok) return;
+    toast(w.state === 'late' ? 'Change request sent for approval' : 'Changes saved; awaiting Planning re-confirmation');
+    resetForm(); location.hash = '#bookings';
+    return;
+  }
+  const payload = w.state === 'late' ? {...fields, late_reason} : fields;
+  const r = await attempt(() => rpc('submit_booking', {payload}));
+  if (!r.ok) return;
+  resetForm(); afterWrite();
+  openDlg('Booking submitted', `<div class="state open" style="margin:0 0 12px">Booking reference <b>${esc(r.data)}</b>. Planning will confirm the quantity${w.state === 'late' ? ' after authorised approval' : ''}.</div>`,
+    [['New booking', '', closeDlg], ['View bookings', 'pri', () => { closeDlg(); location.hash = '#bookings'; }]]);
+}
+
+
+function renderList() {
+  const {filter: fs, mine} = state.list, q = state.list.q.toLowerCase(), uid = state.user.id;
+  const base = state.bookings.filter(b => !mine || b.created_by === uid);
+  const cnt = k => base.filter(b => !k || b.status === k).length;
+  $('fChips').innerHTML = [['', 'All'], ['pending', 'Pending'], ['change_pending', 'Change pending'], ['approved', 'Confirmed'], ['rejected', 'Rejected'], ['cancelled', 'Cancelled']]
+    .map(([k, l]) => `<button type="button" class="chip lf ${fs === k ? 'on' : ''}" data-act="lf" data-id="${k}">${l} <span class="c">${cnt(k)}</span></button>`).join('')
+    + `<button type="button" class="chip lf ${mine ? 'on' : ''}" data-act="mine">Mine only</button>`;
+  const list = base.filter(b => (!fs || b.status === fs) && (!q || [b.id, b.farm_name, b.sales_rep, b.location, b.region, b.cust_type].join(' ').toLowerCase().includes(q)));
+  if (!state.bookings.length) { $('list').innerHTML = `<div class="panel empty">No bookings yet${visibleTabs().some(t => t.id === 'new') ? '<br><a class="btn pri" style="margin-top:12px" href="#new">Book chicks</a>' : ''}</div>`; return; }
+  if (!list.length) { $('list').innerHTML = `<div class="panel empty">No bookings match the filter</div>`; return; }
+  $('list').innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Booking no.</th><th>Farm</th><th>Delivery</th><th class="num">Qty</th><th>Breed</th><th>Hatchery</th><th>Sales</th><th>Status</th><th>Days left</th><th></th></tr></thead><tbody>${list.map(b => {
+    const w = windowFor(b.delivery_date, state.today), [st, cl] = STATUS[b.status], acts = allowedActions(b, state.profile, state.today);
+    const cr = b.change_request;
+    return `<tr><td><button type="button" class="ref" data-act="open" data-id="${esc(b.id)}">${esc(b.id)}</button>${b.is_late ? '<span class="late-tag">Late</span>' : ''}</td>
+      <td>${esc(b.farm_name)} <span class="src">· ${esc(b.cust_type)}</span><div class="muted" style="font-size:12px">${esc(b.location || '')}${b.region ? ` · ${esc(b.region)}` : ''}</div></td>
+      <td>${thDow(b.delivery_date)}</td><td class="num">${nf(b.qty)}<div class="muted" style="font-size:12px">+${b.tol_plus}/−${b.tol_minus}%</div></td>
+      <td>${esc(breedName(b.breed))}</td><td>${esc(allocText(b.id) || '–')}</td><td>${esc(b.sales_rep)}</td>
+      <td><span class="badge ${cl}">${st}</span>${cr ? `<div class="src">${cr.type === 'cancel' ? 'Cancellation requested' : 'Change requested'}</div>` : ''}${needsMoving(b) ? `<div style="margin-top:4px">${MOVE_BADGE}</div>` : ''}</td>
+      <td>${w.lead >= 0 ? w.lead + ' days' : 'Delivered'}</td>
+      <td style="white-space:nowrap">${actionButtons(b, acts, w)}</td></tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+function actionButtons(b, acts, w) {
+  const id = esc(b.id);
+  return [
+    acts.has('edit') && `<button type="button" class="btn sm" data-act="edit" data-id="${id}">${w.state === 'late' ? 'Request change' : 'Edit'}</button>`,
+    acts.has('cancel') && `<button type="button" class="btn sm bad" data-act="cancel" data-id="${id}">Cancel</button>`,
+    acts.has('confirm') && `<button type="button" class="btn sm" data-act="confirm" data-id="${id}">Confirmation</button>`,
+    acts.has('move') && needsMoving(b) && `<button type="button" class="btn sm" data-act="move" data-id="${id}">Move</button>`,
+  ].filter(Boolean).join(' ');
+}
+function requestCancel(id) {
+  const b = findBooking(id); if (!b) return;
+  const w = windowFor(b.delivery_date, state.today);
+  openDlg(`Cancel booking ${b.id}`, `<p style="margin-top:0">${esc(b.farm_name)} · ${thDow(b.delivery_date)} · ${nf(b.qty)} birds</p>
+    ${w.state === 'late' ? `<div class="state late">${w.lead} days left: cancellation needs authorised approval</div>` : ''}
+    <div class="f" style="margin-top:12px"><label for="cReason">Reason</label><textarea id="cReason"></textarea></div>`,
+    [['Keep booking', '', closeDlg], [w.state === 'late' ? 'Send cancellation request' : 'Confirm cancellation', 'bad', async () => {
+      const r = await attempt(() => rpc('cancel_booking', {p_id: b.id, reason: $('cReason').value.trim()}));
+      if (!r.ok) return;
+      closeDlg(); toast(w.state === 'late' ? 'Cancellation request sent' : 'Booking cancelled'); afterWrite();
+    }]]);
+}
+function fmtVal(k, v) {
+  if (v === null || v === undefined || v === '') return '–';
+  if (k === 'delivery_date') return th(v);
+  if (k === 'qty') return nf(v);
+  if (k === 'breed') return breedName(v);
+  if (k === 'vaccines') return v.join(', ') || '–';
+  if (k === 'houses') return `${v.length} houses · ${nf(v.reduce((s, h) => s + h.birds, 0))}`;
+  return String(v);
+}
+function changeDiff(b) {
+  const cr = b.change_request;
+  if (!cr || cr.type !== 'edit') return '';
+  return `<div class="diff">${(cr.fields || []).map(k => `<div>${FIELD_LABEL[k] || k}: <del>${esc(fmtVal(k, b[k]))}</del> → <ins>${esc(fmtVal(k, cr.data[k]))}</ins></div>`).join('')}</div>`;
+}
+async function showDetail(id) {
+  const b = findBooking(id); if (!b) return;
+  const [st, cl] = STATUS[b.status], w = windowFor(b.delivery_date, state.today), acts = allowedActions(b, state.profile, state.today), cr = b.change_request;
+  const body = log => `<p style="margin-top:0"><span class="badge ${cl}">${st}</span> ${b.is_late ? '<span class="late-tag">Late</span>' : ''} ${needsMoving(b) ? MOVE_BADGE : ''} <span class="muted" style="font-size:13px">Created ${stamp(b.created_at)} · ${b.lead_at_booking} days ahead</span></p>
+    <div class="kv"><div><span>Farm</span>${esc(b.farm_name)}${b.farm_code ? ` <span class="src">${esc(b.farm_code)}</span>` : ''}</div><div><span>Customer type</span>${esc(b.cust_type)}</div><div><span>Location</span>${esc(b.location || '–')} · ${esc(b.region)}</div><div><span>Contact</span>${esc(b.contact || '–')}</div><div><span>Phone</span>${esc(b.phone)}</div><div><span>Email</span>${esc(b.email || '–')}</div><div><span>Sales</span>${esc(b.sales_rep)}</div>
+    <div><span>Delivery</span>${thDow(b.delivery_date)}</div><div><span>Time</span>${esc(b.slot)}</div><div><span>Flexibility</span>−${b.flex_before} / +${b.flex_after} days</div><div><span>Hatchery</span>${esc(allocText(b.id) || 'Not allocated')}</div><div><span>Egg set</span>${thDow(addDays(b.delivery_date, -21))}</div><div><span>Days left</span>${w.lead >= 0 ? w.lead + ' days' : 'Delivered'}</div>
+    <div><span>Quantity</span>${nf(b.qty)} birds</div><div><span>Variance</span>+${b.tol_plus}% / −${b.tol_minus}%</div><div><span>Breed</span>${esc(breedName(b.breed))} · ${esc(b.sex)}</div><div><span>PO</span>${esc(b.po_ref || '–')}</div></div>
+    <div class="kv" style="grid-template-columns:1fr"><div><span>Houses</span>${b.houses.map(h => `${esc(h.name)} ${nf(h.birds)}`).join(' · ')}</div><div><span>Vaccines</span>${b.vaccines.map(esc).join(', ')}</div>${b.note ? `<div><span>Notes</span>${esc(b.note)}</div>` : ''}${b.late_reason ? `<div><span>Late reason</span>${esc(b.late_reason)}</div>` : ''}</div>
+    ${cr ? `<h4 style="margin:14px 0 0;font-size:14px">${cr.type === 'cancel' ? 'Cancellation request' : 'Change request'} · ${cr.lead} days left · by ${esc(cr.by_name || '–')}</h4>${changeDiff(b)}<div class="diff"><span class="muted">Reason:</span> ${esc(cr.reason)}</div>` : ''}
+    <h4 style="margin:14px 0 0;font-size:14px">History</h4>${log}`;
+  const footer = [
+    acts.has('edit') && ['Edit', '', () => startEdit(b.id)],
+    acts.has('cancel') && ['Cancel booking', 'bad', () => requestCancel(b.id)],
+    acts.has('confirm') && ['Confirmation', 'pri', () => showConfirm(b.id)],
+    acts.has('allocate') && [allocsOf(b.id).length ? 'Change allocation' : 'Allocate', '', () => openAllocate(b.id)],
+    acts.has('move') && ['Move delivery day · ย้ายวันรับ', '', () => openMove(b.id)],
+  ].filter(Boolean);
+  openDlg(b.id, body('<p class="muted" style="font-size:13px">Loading history…</p>'), footer);
+  try {
+    const log = await rows(sb.from('booking_log').select('*').eq('booking_id', b.id).order('at', {ascending: true}));
+    if ($('dlgT').textContent === b.id) $('dlgB').innerHTML = body(`<ul class="log">${log.map(l => `<li><span class="muted">${stamp(l.at)} · ${esc(l.actor_name || '–')}</span><br>${esc(l.text)}</li>`).join('')}</ul>`);
+  } catch (e) { toast(e.message || String(e), true); }
+}
+
+function confirmText(b) {
+  const range = `${nf(Math.round(b.qty * (1 - b.tol_minus / 100)))} – ${nf(Math.round(b.qty * (1 + b.tol_plus / 100)))}`;
+  return `DOC Booking Confirmation — ${b.id}
+
+Dear ${b.contact || b.farm_name},
+CPF Malaysia is pleased to confirm your day-old chick order:
+
+Farm: ${b.farm_name}${b.location ? ` (${b.location})` : ''}
+Delivery date: ${th(b.delivery_date)}, ${b.slot.replace(/^.*\(/, '(')}
+Hatchery: ${allocText(b.id) || 'To be advised'}
+Breed: ${breedName(b.breed)}
+Quantity: ${nf(b.qty)} chicks (accepted range ${range}, +${b.tol_plus}% / −${b.tol_minus}%)
+Placement, ${b.houses.length} houses:
+${b.houses.map(h => `  • ${h.name}: ${nf(h.birds)}`).join('\n')}
+Hatchery vaccination: ${b.vaccines.join(', ')}
+${b.po_ref ? 'PO: ' + b.po_ref + '\n' : ''}${b.note ? 'Notes: ' + b.note + '\n' : ''}
+Terms: changes requested 23–27 days before delivery require approval; no changes are accepted within 22 days of delivery.
+
+Your sales contact: ${b.sales_rep}`;
+}
+async function showConfirm(id, banner) {
+  const b = findBooking(id); if (!b) return;
+  const logSend = async channel => { const r = await attempt(() => rpc('log_booking_send', {p_id: b.id, p_channel: channel})); if (r.ok) drawSends(); };
+  openDlg(`Confirmation ${b.id}`, `${banner ? `<div class="state open" style="margin:0 0 12px">${esc(banner)}</div>` : ''}
+    <div class="muted" style="font-size:13px;margin-bottom:8px">To ${esc(b.email || '–')} · ${esc(b.phone || '–')}</div>
+    <textarea class="msg" id="msgTxt">${esc(confirmText(b))}</textarea>
+    <div class="muted" style="font-size:13px;margin-top:8px" id="sendsList"></div>`, [
+    ['Copy text', '', async () => { const t = $('msgTxt'); try { await navigator.clipboard.writeText(t.value); } catch (e) { t.select(); document.execCommand && document.execCommand('copy'); } toast('Copied'); logSend('copy'); }],
+    ['Send by email', '', () => { window.open(`mailto:${encodeURIComponent(b.email || '')}?subject=${encodeURIComponent('DOC Booking Confirmation ' + b.id)}&body=${encodeURIComponent($('msgTxt').value)}`, '_blank'); logSend('email'); }],
+    ['Send via WhatsApp', 'pri', () => { window.open(`https://wa.me/${(b.phone || '').replace(/\D/g, '')}?text=${encodeURIComponent($('msgTxt').value)}`, '_blank'); logSend('whatsapp'); }],
+  ]);
+  async function drawSends() {
+    try {
+      const s = await rows(sb.from('booking_sends').select('*').eq('booking_id', b.id).order('at', {ascending: true}));
+      const el = $('sendsList'); if (el) el.textContent = s.length ? 'Sent: ' + s.map(x => `${x.channel} ${stamp(x.at)}`).join(' · ') : 'Not sent yet';
+    } catch (e) { /* the send log is informational */ }
+  }
+  drawSends();
+}
+
+
+// v_booked_daily already counts b's current allocation at its current date,
+// so that part is added back: re-allocating must not count b against itself.
+function freeFor(b, date, h) {
+  const c = state.cap[date]; if (!c || !c.per[h]) return null;
+  const own = date === b.delivery_date ? (allocsOf(b.id).find(a => a.hatchery_name === h) || {qty: 0}).qty : 0;
+  return freeAt(c, h) + own;
+}
+function capacityKv(b, tgt) {
+  const c = state.cap[tgt.delivery_date];
+  if (!c) return '<div><span>Capacity that day (all)</span>–</div>';
+  // v_booked_daily already counts this booking at its current date and qty.
+  const projected = c.booked + (tgt.delivery_date === b.delivery_date ? tgt.qty - b.qty : tgt.qty), over = projected - c.supply;
+  return `<div><span>Capacity that day (all)</span><b class="capv ${over > 0 ? 'over' : ''}">${nf(projected)} / ${nf(c.supply)}</b><small class="src" style="display:block">${supplyLabel(c)}</small>${over > 0 ? `<small class="capnote">More than all hatcheries’ free capacity by ${nf(over)} · เกินกำลังผลิตรวม ${nf(over)}</small>` : ''}</div>`;
+}
+const bookingKv = (b, tgt) => `<div class="kv"><div><span>Farm</span>${esc(b.farm_name)} · ${esc(b.cust_type)}</div><div><span>Delivery</span>${thDow(tgt.delivery_date)}</div><div><span>Quantity</span>${nf(tgt.qty)} (${tgt.houses.length} houses)</div><div><span>Breed</span>${esc(breedName(tgt.breed))} · ${esc(tgt.sex)}</div><div><span>Sales</span>${esc(b.sales_rep)}</div>${capacityKv(b, tgt)}</div>`;
+const ALLOC_HINT = 'Split across hatcheries by entering a quantity in more than one row. The total must equal the booking quantity.';
+const DECIDE_HINT = 'Split across hatcheries by entering a quantity in more than one row. The total must equal the booking quantity, or be 0 to approve without allocating.';
+// free is null where there is no number to check against: closed, or a
+// hatchery with no standard figure that has not entered its forecast.
+function freeCell(b, date, h) {
+  const c = state.cap[date], p = c && c.per[h];
+  if (!p) return {free: null, closed: false, text: '–', label: ''};
+  if (p.source === 'closed') return {free: null, closed: true, text: 'closed', label: `no production ${DOW[dowOf(date)]}`};
+  if (p.source === 'nominal' && nominalFor(h, date) === null) return {free: null, closed: false, noFc: true, text: '–', label: 'not entered'};
+  const f = freeFor(b, date, h);
+  return {free: f, closed: false, text: nf(f), label: p.no_set ? 'no setting' : p.source === 'forecast' ? 'forecast' : STD};
+}
+function allocEditor(b, tgt, editable, hint, prefill) {
+  const date = tgt.delivery_date;
+  const cur = Object.fromEntries(allocsOf(b.id).map(a => [a.hatchery_name, a.qty]));
+  const fill = prefill || (allocSum(b.id) === tgt.qty ? cur : {});
+  return `<div class="alloc" data-alloc="${esc(b.id)}" data-qty="${tgt.qty}" data-date="${date}" data-had="${allocsOf(b.id).length ? 1 : 0}">
+    <table class="lines"><thead><tr><th>Hatchery</th><th style="text-align:right">Free ${dd(date)}</th><th>Allocate</th><th></th></tr></thead><tbody>
+    ${state.hatcheries.map(h => { const fr = freeCell(b, date, h.name), hl = h.hatchery_type === 'gp' && forecastProducers(date).includes(h.name);
+      return `<tr class="${hl ? 'hl' : ''}"><td>${esc(h.name)}${h.hatchery_type === 'gp' ? ' BP' : ''}</td><td class="doc" style="color:${fr.free === null ? 'var(--muted)' : fr.free < tgt.qty ? 'var(--warn)' : 'var(--ok)'}">${fr.text}<span class="src" style="display:block;font-weight:400">${fr.label}</span></td>
+        <td><input type="number" min="0" step="100" data-ah="${esc(h.name)}" data-free="${fr.free === null ? '' : fr.free}" data-closed="${fr.closed ? 1 : ''}" data-nofc="${fr.noFc ? 1 : ''}" value="${fill[h.name] || ''}" aria-label="Allocate to ${esc(h.name)}" ${editable ? '' : 'disabled'}><span class="over-msg" data-over></span></td>
+        <td>${editable ? `<button type="button" class="btn sm" data-act="allhere" data-h="${esc(h.name)}">All here</button>` : ''}</td></tr>`; }).join('')}
+    </tbody></table><div class="sum-row" style="font-weight:600"><span>Allocated</span><span data-rem></span></div>
+    <div class="over-sum" data-oversum hidden></div>
+    <p class="hint" style="margin:4px 0 0">${hint}</p></div>`;
+}
+const moveLine = b => needsMoving(b) ? `<div class="state closed" style="margin:8px 0">${MOVE_BADGE} No hatchery produces on ${thDow(b.delivery_date)}. ${moveBtn(b, 'Move delivery day') || 'Planning needs to move it.'}</div>` : '';
+function decisionCard(b) {
+  const cr = b.change_request, late = needsApprover(b), acts = allowedActions(b, state.profile, state.today);
+  const tgt = cr && cr.type === 'edit' ? {...b, ...cr.data} : b;
+  const kind = cr ? (cr.type === 'cancel' ? 'Cancellation request' : 'Change request') : (b.is_late ? 'Late-booking request' : 'New booking');
+  const reason = cr ? cr.reason : (b.is_late ? b.late_reason : '');
+  return `<div class="qcard ${late ? 'late' : ''}" data-date="${b.delivery_date}"><div class="qhead"><h4>${kind} · <button type="button" class="ref" data-act="open" data-id="${esc(b.id)}">${esc(b.id)}</button></h4><span class="badge ${late ? 'b-change' : 'b-pending'}">${late ? `Authorised approval · ${cr ? cr.lead : b.lead_at_booking} days left` : `${b.lead_at_booking} days ahead`}</span></div>
+    ${bookingKv(b, tgt)}${moveLine(b)}
+    ${changeDiff(b)}${reason ? `<div class="diff"><span class="muted">Reason:</span> ${esc(reason)}</div>` : ''}
+    ${cr && cr.type === 'cancel' ? '' : allocEditor(b, tgt, acts.has('approve'), DECIDE_HINT)}
+    ${acts.has('approve') ? `<div class="qact"><div class="f" style="flex:1"><label>Approver note</label><input data-anote placeholder="Optional; required to reject"></div>
+      <button type="button" class="btn ok" data-act="approve" data-id="${esc(b.id)}">Approve</button><button type="button" class="btn bad" data-act="reject" data-id="${esc(b.id)}">Reject</button></div>`
+      : `<div class="note-box">${late ? 'Needs an authorised approver.' : 'Only Planning can approve.'}</div>`}</div>`;
+}
+function allocationCard(b) {
+  const w = windowFor(b.delivery_date, state.today), acts = allowedActions(b, state.profile, state.today);
+  return `<div class="qcard ok" data-date="${b.delivery_date}"><div class="qhead"><h4>Confirmed · not allocated · <button type="button" class="ref" data-act="open" data-id="${esc(b.id)}">${esc(b.id)}</button></h4><span class="badge b-approved">${w.lead} days left</span></div>
+    ${bookingKv(b, b)}${moveLine(b)}
+    ${allocEditor(b, b, acts.has('allocate'), ALLOC_HINT)}
+    ${acts.has('allocate') ? '<div class="qact"><button type="button" class="btn pri" data-act="saveAlloc">Save allocation</button></div>' : ''}</div>`;
+}
+function renderApprovals() {
+  const waiting = state.bookings.filter(awaitingDecision), unalloc = state.bookings.filter(needsAllocation);
+  $('queue').innerHTML = waiting.length ? waiting.map(decisionCard).join('') : '<div class="panel empty">Nothing waiting for approval</div>';
+  $('unalloc').innerHTML = unalloc.length ? unalloc.map(allocationCard).join('') : '<div class="panel empty">Every confirmed booking is allocated</div>';
+  document.querySelectorAll('#v-approvals .alloc').forEach(updateAlloc);
+  const d = state.focusDate;
+  if (d) {
+    state.focusDate = null;
+    const el = document.querySelector(`#unalloc .qcard[data-date="${d}"]`) || document.querySelector(`#queue .qcard[data-date="${d}"]`) || $('unallocSec');
+    el.classList.add('focus'); el.scrollIntoView({block: 'center'});
+  }
+}
+function readAlloc(el) { return [...el.querySelectorAll('[data-ah]')].map(i => ({hatchery: i.dataset.ah, qty: Math.round(+i.value || 0)})).filter(p => p.qty > 0); }
+// Allocated rows that need a second look: over the free capacity, on a
+// weekday the hatchery does not produce, or at a hatchery with no figure at
+// all for that day (Kota before its forecast is entered).
+function allocWarnings(el) {
+  const date = el.dataset.date, dow = dowOf(date);
+  return [...el.querySelectorAll('[data-ah]')]
+    .map(i => ({h: i.dataset.ah, qty: Math.round(+i.value || 0), free: i.dataset.free === '' ? null : +i.dataset.free, closed: !!i.dataset.closed, noFc: !!i.dataset.nofc}))
+    .filter(r => r.qty > 0 && (r.closed || r.noFc || (r.free !== null && r.qty > r.free)))
+    .map(r => r.closed
+      ? {...r, short: `Closed on ${DOW[dow]} · ไม่มีการผลิตวัน${DOW_TH[dow]}`, long: `${r.h} does not produce on ${DOW_LONG[dow]}: ${nf(r.qty)} allocated`}
+      : r.noFc
+      ? {...r, short: 'No forecast yet · ยังไม่มี forecast', long: `${r.h} has no forecast for ${thDow(date)}: ${nf(r.qty)} allocated with no chicks confirmed`}
+      : {...r, short: `Over by ${nf(r.qty - r.free)} · เกินกำลังผลิต ${nf(r.qty - r.free)}`, long: `${r.h}: ${nf(r.qty)} allocated, ${nf(r.free)} free, over by ${nf(r.qty - r.free)}`});
+}
+function updateAlloc(el) {
+  const qty = +el.dataset.qty, t = readAlloc(el).reduce((s, p) => s + p.qty, 0), rem = qty - t;
+  el.querySelector('[data-rem]').innerHTML = `<span style="color:${!t || !rem ? 'var(--ok)' : 'var(--bad)'}">${nf(t)}</span> / ${nf(qty)}${t && rem ? ` · <span style="color:var(--bad)">${rem > 0 ? nf(rem) + ' left to place' : nf(-rem) + ' too many'}</span>` : ''}`;
+  const warn = allocWarnings(el);
+  el.querySelectorAll('[data-ah]').forEach(i => {
+    const r = warn.find(o => o.h === i.dataset.ah);
+    i.closest('tr').classList.toggle('over', !!r);
+    i.parentElement.querySelector('[data-over]').textContent = r ? r.short : '';
+  });
+  const sum = el.querySelector('[data-oversum]');
+  sum.hidden = !warn.length;
+  sum.textContent = warn.length ? `${warn.map(r => r.long).join('; ')}. You can still go ahead after confirming.` : '';
+}
+function allHere(btn) {
+  const el = btn.closest('.alloc');
+  el.querySelectorAll('[data-ah]').forEach(i => i.value = i.dataset.ah === btn.dataset.h ? el.dataset.qty : '');
+  updateAlloc(el);
+}
+// Warns, never blocks: capacity is a forecast and Planning may know better.
+// With a note (a string, possibly ''), going ahead requires one; go receives it
+// so the reason lands in the booking log.
+function confirmOver(el, verb, go, back, note) {
+  const warn = allocWarnings(el);
+  if (!warn.length) return go();
+  const askNote = typeof note === 'string';
+  openDlg('Check allocation · ตรวจสอบการจัดสรร', `<p style="margin-top:0">Please check this allocation for ${thDow(el.dataset.date)}:</p>
+    ${warn.map(r => `<div class="sum-row"><span style="color:var(--bad);font-weight:600">${esc(r.long)}</span></div>`).join('')}
+    <p class="muted" style="font-size:13px;margin-bottom:0">Free capacity comes from hatchery forecasts or standard figures, which are estimates. Go ahead only if the hatchery can cover it.</p>
+    ${askNote ? `<div class="f" style="margin-top:14px"><label for="overNote">Approver note · เหตุผลที่อนุมัติ (required)</label><input id="overNote" value="${esc(note)}" placeholder="Why go ahead? Saved in the booking log"></div>` : ''}`,
+    [['Back', '', back], [`${verb} anyway`, 'warn', () => {
+      if (!askNote) return go();
+      const inp = $('overNote'), v = inp.value.trim();
+      if (!v) { const f = inp.closest('.f'); f.classList.add('miss'); f.dataset.miss = 'Enter a note to go ahead · กรุณาใส่เหตุผล'; inp.focus(); return; }
+      go(v);
+    }]]);
+}
+function decide(btn, approve) {
+  const id = btn.dataset.id, card = btn.closest('.qcard'), el = card.querySelector('.alloc');
+  const note = card.querySelector('[data-anote]').value.trim();
+  const parts = el ? readAlloc(el) : [];
+  const allocations = approve && el ? (parts.length ? parts : el.dataset.had === '1' ? [] : null) : null;
+  const go = async (overNote) => {
+    const r = await attempt(() => rpc('decide_booking', {p_id: id, p_approve: approve, p_note: overNote || note || null, p_allocations: allocations}));
+    if (!r.ok) return;
+    closeDlg();
+    await afterWrite();
+    const nb = findBooking(id);
+    if (approve && nb && nb.status === 'approved') showConfirm(id, 'Approved. You can send the confirmation to the customer now.');
+    else toast(approve ? 'Approved' : 'Rejection recorded');
+  };
+  if (approve && el) confirmOver(el, 'Approve', go, closeDlg, note); else go();
+}
+function saveAllocation(el, inDialog) {
+  const id = el.dataset.alloc, parts = readAlloc(el);
+  if (!parts.length && el.dataset.had !== '1') { toast('Enter an allocation · ระบุการจัดสรร', true); return; }
+  const go = async () => {
+    const r = await attempt(() => rpc('allocate_booking', {p_id: id, p_allocations: parts}));
+    if (!r.ok) return;
+    closeDlg(); toast(parts.length ? 'Allocation saved' : 'Allocation cleared');
+    await afterWrite();
+  };
+  confirmOver(el, 'Save', go, inDialog ? () => openAllocate(id, parts) : closeDlg);
+}
+async function openAllocate(id, parts) {
+  const b = findBooking(id); if (!b) return;
+  try { await ensureCapacity(b.delivery_date, b.delivery_date); } catch (e) { toast(e.message || String(e), true); }
+  const prefill = parts && Object.fromEntries(parts.map(p => [p.hatchery, p.qty]));
+  openDlg(`Allocate ${b.id}`, `<p style="margin-top:0">${esc(b.farm_name)} · ${thDow(b.delivery_date)} · ${nf(b.qty)} birds · now ${esc(allocText(b.id) || 'not allocated')}</p>
+    <div class="kv">${capacityKv(b, b)}</div>${allocEditor(b, b, true, ALLOC_HINT, prefill)}`,
+    [['Back', '', () => showDetail(b.id)], ['Save allocation', 'pri', () => saveAllocation($('dlgB').querySelector('.alloc'), true)]]);
+  updateAlloc($('dlgB').querySelector('.alloc'));
+}
+
+const MOVE_HINT = 'Place the booking on the new day by entering a quantity in one or more rows, totalling the booking quantity. Leave every row empty to move it unallocated.';
+// Mirrors reschedule_booking's date checks so the planner sees why before saving.
+function moveProblem(b, d) {
+  if (!d) return 'Choose the new delivery day';
+  if (d < state.today) return 'Choose a date from today on';
+  if (d === b.delivery_date) return 'The booking is already on that date';
+  if (!hasProduction(d)) return `No hatchery produces on ${DOW_LONG[dowOf(d)]} ${th(d)}: enter the forecast for that day first`;
+  return '';
+}
+// When one hatchery alone has chicks that day (Kota on its extra days), offer
+// it the whole booking up to what it has free; the planner places the rest.
+function movePrefill(b, d) {
+  const c = state.cap[d], hs = c ? state.hatcheries.map(h => h.name).filter(h => c.per[h] && c.per[h].supply > 0) : [];
+  if (hs.length !== 1) return {};
+  const q = Math.min(b.qty, Math.max(0, freeFor(b, d, hs[0])));
+  return q > 0 ? {[hs[0]]: q} : {};
+}
+async function openMove(id, date = '', parts = null, reason = '') {
+  const b = findBooking(id); if (!b) return;
+  if (date) try { await ensureCapacity(date, date); } catch (e) { toast(e.message || String(e), true); }
+  const tgt = {...b, delivery_date: date}, problem = date && moveProblem(b, date);
+  const prefill = parts ? Object.fromEntries(parts.map(p => [p.hatchery, p.qty])) : date ? movePrefill(b, date) : {};
+  const day = !date ? '' : problem ? `<div class="state closed">${esc(problem)}</div>`
+    : `${isDeliveryDay(date) ? '' : `<div class="state late" style="margin:10px 0 0">Not a regular delivery day. ${extraDayText(date)}</div>`}
+       <div class="kv">${capacityKv(b, tgt)}</div>${allocEditor(b, tgt, true, MOVE_HINT, prefill)}`;
+  openDlg(`Move ${b.id} · ย้ายวันรับ`, `<p style="margin-top:0">${esc(b.farm_name)} · now ${thDow(b.delivery_date)} · ${nf(b.qty)} birds · ${esc(allocText(b.id) || 'not allocated')}</p>
+    <div class="note-box" style="margin:0 0 12px">Planning moves the delivery day after agreeing it with the customer; the 23/28-day windows do not apply. The booking stays ${STATUS[b.status][0].toLowerCase()}, and its number ${esc(b.id)} keeps the original date.</div>
+    <div class="fields"><div class="f"><label for="mvDate">New delivery day · วันรับใหม่</label><input id="mvDate" type="date" min="${state.today}" value="${date}"></div></div>
+    ${day}
+    <div class="f" style="margin-top:12px"><label for="mvReason">Reason for the move (required)</label><textarea id="mvReason" placeholder="e.g. Kota has extra chicks that day; customer agreed">${esc(reason)}</textarea></div>`,
+    [['Back', '', () => showDetail(b.id)], ['Move booking', 'pri', () => saveMove(b.id)]]);
+  $('mvDate').onchange = () => openMove(b.id, $('mvDate').value, null, $('mvReason').value);
+  const el = $('dlgB').querySelector('.alloc'); if (el) updateAlloc(el);
+}
+function saveMove(id) {
+  const b = findBooking(id), d = $('mvDate').value, reason = $('mvReason').value.trim(), el = $('dlgB').querySelector('.alloc');
+  const problem = moveProblem(b, d) || (reason ? '' : 'Enter the reason for the move');
+  if (problem) { toast(problem, true); return; }
+  const parts = el ? readAlloc(el) : [];
+  const go = async () => {
+    const r = await attempt(() => rpc('reschedule_booking', {p_id: id, p_date: d, p_allocations: parts.length ? parts : null, p_reason: reason}));
+    if (!r.ok) return;
+    closeDlg();
+    await afterWrite();
+    const nb = findBooking(id);
+    if (nb && nb.status === 'approved') showConfirm(id, `Moved to ${thDow(d)}. Send the customer the new delivery day.`);
+    else toast(`Moved to ${thDow(d)}`);
+  };
+  if (el) confirmOver(el, 'Move', go, () => openMove(id, d, parts, reason)); else go();
+}
+
+
+const fcEntry = (h, set) => state.fc.byKey[`${h}|${set}`];
+function fcStatus(h, set) {
+  const lead = diff(set, state.today), f = fcEntry(h, set);
+  if (f) { const last = f.revisions[f.revisions.length - 1]; const stale = lead >= FC_MIN && lead <= 14 && last && last.lead - lead >= 7; return {code: stale ? 'stale' : 'ok', lead, f}; }
+  if (!produces(h, set)) return {code: 'closed', lead};
+  if (lead > FC_MAX) return {code: 'early', lead};
+  if (lead > 14) return {code: 'due', lead};
+  if (lead > FC_MIN) return {code: 'soon', lead};
+  if (lead === FC_MIN) return {code: 'last', lead};
+  if (lead >= 0) return {code: 'overdue', lead};
+  return {code: 'past', lead};
+}
+function pendingByHatch() {
+  const out = {}; state.hatcheries.forEach(h => out[h.name] = []);
+  for (let l = 0; l <= FC_MAX; l++) { const set = addDays(state.today, l); state.hatcheries.forEach(h => { const st = fcStatus(h.name, set); if (FC_PENDING.includes(st.code)) out[h.name].push({set, ...st}); }); }
+  return out;
+}
+const lockedHatchery = () => isPlanning(state.profile) ? null : state.profile.hatchery_name || null;
+function renderForecast() {
+  const lock = lockedHatchery();
+  if (lock) state.fc.h = lock;
+  const sel = $('fcH');
+  sel.innerHTML = (lock ? '' : '<option value="">All hatcheries</option>') + state.hatcheries.filter(h => !lock || h.name === lock).map(h => `<option value="${esc(h.name)}">${esc(h.name)}</option>`).join('');
+  sel.value = state.fc.h; sel.disabled = !!lock;
+  $('fcRange').value = state.fc.range;
+  const pend = pendingByHatch();
+  const hs = state.fc.h ? state.hatcheries.filter(h => h.name === state.fc.h) : state.hatcheries;
+  $('fcOwners').innerHTML = hs.map(h => {
+    const items = pend[h.name] || [], miss = items.filter(i => i.code !== 'stale'), urg = items.filter(i => FC_URGENT.includes(i.code));
+    const bad = items.some(i => i.code === 'last' || i.code === 'overdue'), cls = bad ? 'bad' : urg.length ? 'warn' : items.length ? 'info' : '';
+    const due = i => addDays(i.set, -FC_MIN), late = miss.filter(i => due(i) < state.today), ahead = miss.filter(i => due(i) >= state.today);
+    const o = state.contacts[h.name] || {}, next = ahead.length ? ahead.reduce((a, b) => a.set < b.set ? a : b) : null;
+    return `<div class="owner ${cls}"><h4>${esc(h.name)}${h.hatchery_type === 'gp' ? ' <span class="src">GP hatchery</span>' : ''}</h4><div class="who">${esc(o.owner_name || 'No owner assigned')}</div>
+      <div class="cnt">${miss.length ? `${miss.length} days missing` : 'All entered'}</div>
+      <div class="meta">${urg.length ? `${urg.length} urgent · ` : ''}${items.length - miss.length ? `${items.length - miss.length} to review · ` : ''}${late.length ? `<b style="color:var(--bad)">${late.length} past deadline</b> · ` : ''}${next ? `next deadline ${th(due(next))}` : miss.length ? '' : 'Nothing outstanding in the next 28 days'}</div></div>`;
+  }).join('');
+  const from = state.fc.range === 'window' ? FC_MIN : 0, to = state.fc.range === 'window' ? FC_MAX : 35;
+  let body = '';
+  for (let l = from; l <= to; l++) {
+    const set = addDays(state.today, l);
+    body += `<tr class="${l < FC_MIN ? 'lock' : ''}"><td class="rh"><b>${thDow(set)}</b><br><span class="muted">hatch ${th(addDays(set, 21))} · in ${l} days</span></td>` + hs.map(h => {
+      const st = fcStatus(h.name, set), f = st.f; let main, sub;
+      if (f && f.row.no_set) { main = '<span class="muted">No setting</span>'; sub = FC_LABEL[st.code]; }
+      else if (f) {
+        const v = f.daily || {broiler_chicks: 0, ps_chicks: 0};
+        main = `${h.hatchery_type === 'gp' ? 'By-product ' : ''}<b>${nf(v.broiler_chicks)}</b>`;
+        const per = {}; f.lines.forEach(x => per[x.breed] = (per[x.breed] || 0) + 1);
+        sub = Object.entries(per).map(([b, n]) => breedName(b).split(' ')[0] + (n > 1 ? ` ×${n}` : '')).join(', ') + (st.code === 'stale' ? ' · review due' : '') + (f.row.late_entry ? ' · late entry' : '');
+      } else { main = FC_LABEL[st.code]; sub = st.code === 'early' ? 'Early entry allowed' : st.code === 'closed' ? `no production ${DOW[dowOf(set)]}` : `due ${th(addDays(set, -FC_MIN))}`; }
+      return `<td><button type="button" class="cell c-${st.code}" data-act="fc" data-id="${esc(h.name)}|${set}">${main}<span class="s">${sub}</span></button></td>`;
+    }).join('') + '</tr>';
+  }
+  $('fcGrid').innerHTML = `<table class="fc-tbl"><thead><tr><th>Egg set date</th>${hs.map(h => `<th>${esc(h.name)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+let ED = null;
+const newLine = breed => ({breed: breed || (state.breeds[0] || {}).code, eggs_set: '', hatch_pct: 84, chicks: '', egg_age: ''});
+// broiler (derived in the DB) stands in for chicks on a GP line saved in the old eggs × % shape.
+const lineFromDb = l => ({breed: l.breed, eggs_set: l.eggs_set ?? '', hatch_pct: l.hatch_pct == null ? 84 : +l.hatch_pct, chicks: l.chicks ?? l.broiler ?? '', egg_age: l.egg_age || ''});
+function openFc(h, set) {
+  const f = fcEntry(h, set), gp = isGP(h);
+  ED = {h, set, gp, canSave: canEditForecast(state.profile, h),
+    no_set: f ? f.row.no_set : false, note: f ? f.row.note || '' : '',
+    by: (state.profile && (state.profile.name || state.profile.email)) || (f ? f.row.entered_by_name : ''),
+    lines: f && f.lines.length ? f.lines.map(lineFromDb) : [newLine()]};
+  drawFc();
+}
+function lineRow(l, i) {
+  const num = (k, label, attrs) => `<td><input data-k="${k}" type="number" ${attrs} value="${l[k]}" aria-label="${label}"></td>`;
+  return `<tr><td><select data-k="breed">${state.breeds.map(b => `<option value="${esc(b.code)}" ${b.code === l.breed ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></td>
+    ${ED.gp ? num('chicks', 'Expected chicks', 'min="0" step="100"') : num('eggs_set', 'Eggs set', 'min="0" step="100"') + num('hatch_pct', 'Hatch %', 'min="0" max="100" step="0.5"')}
+    <td><input data-k="egg_age" value="${esc(l.egg_age)}" placeholder="e.g. 3–7 days" aria-label="Egg age"></td>
+    ${ED.gp ? '' : '<td class="doc" data-doc></td>'}<td><button type="button" class="btn sm" data-del="${i}" aria-label="Remove">Remove</button></td></tr>`;
+}
+function drawFc() {
+  const st = fcStatus(ED.h, ED.set), f = fcEntry(ED.h, ED.set), ro = ED.canSave ? '' : 'disabled';
+  const body = `<div class="kv" style="margin-top:0"><div><span>Egg set date</span>${thDow(ED.set)}</div><div><span>Hatch / delivery</span>${thDow(addDays(ED.set, 21))}</div><div><span>Days left</span>${st.lead}</div><div><span>Entry deadline</span>${th(addDays(ED.set, -FC_MIN))}</div></div>
+    ${!ED.canSave ? '<div class="note-box" style="margin-top:0;margin-bottom:10px">View only: you can enter forecasts for your own hatchery.</div>' : ''}
+    ${st.code === 'closed' ? `<div class="note-box" style="margin-top:0;margin-bottom:10px">${esc(ED.h)} does not normally produce on ${DOW_LONG[dowOf(ED.set)]}. Enter a forecast only for an exceptional setting; it then counts as supply.</div>` : ''}
+    ${st.lead < FC_MIN && !f ?'<div class="state closed">Past the entry deadline. You can still save, but it will be tagged “late entry”.</div>' : ''}
+    ${ED.gp ? '<div class="note-box" style="margin-top:0;margin-bottom:10px">Kota is a GP hatchery: enter the broiler chicks (by-product) you expect from each flock. Only these chicks count as capacity for bookings.</div>' : ''}
+    <label class="chip" style="margin-bottom:10px"><input type="checkbox" id="fcNo" ${ED.no_set ? 'checked' : ''} ${ro}>No egg setting on this date</label>
+    <div ${ED.no_set ? 'hidden' : ''}><table class="lines"><thead><tr><th>Breed</th>${ED.gp ? '<th>Expected chicks</th>' : '<th>Eggs set</th><th>Hatch %</th>'}<th>Egg age (ช่วงอายุไข่)</th>${ED.gp ? '' : '<th style="text-align:right">Chicks</th>'}<th></th></tr></thead>
+      <tbody id="fcLines">${ED.lines.map(lineRow).join('')}</tbody></table>
+      ${ED.canSave ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn sm" id="fcAdd">Add line</button><button type="button" class="btn sm" id="fcCopy">Copy previous setting</button></div>' : ''}
+      <div class="sum-row" style="margin-top:8px;font-weight:600"><span>Total</span><span id="fcTot"></span></div></div>
+    <div class="fields" style="margin-top:10px"><div class="f"><label for="fcBy">Entered by</label><input id="fcBy" value="${esc(ED.by)}" ${ro}></div><div class="f"><label for="fcNoteIn">Note</label><input id="fcNoteIn" value="${esc(ED.note)}" placeholder="e.g. eggs from older flock" ${ro}></div></div>
+    ${f && f.revisions.length ? `<h4 style="margin:14px 0 0;font-size:14px">Forecast revisions</h4><ul class="log">${f.revisions.slice().reverse().map(r => `<li><span class="muted">${stamp(r.at)} · ${esc(r.by_name || '–')} · ${r.lead} days before set</span><br>${r.no_set ? 'No setting' : `Broiler chicks ${nf(r.broiler)}${r.ps ? ` · PS ${nf(r.ps)}` : ''}`}</li>`).join('')}</ul>` : ''}`;
+  openDlg(`Forecast · ${ED.h}`, body, ED.canSave ? [['Save forecast', 'pri', saveFc]] : []);
+  if (!ED.canSave) document.querySelectorAll('#fcLines input,#fcLines select,#fcLines button').forEach(x => x.disabled = true);
+  $('fcNo').onchange = () => { readFcDom(); drawFc(); };
+  const add = $('fcAdd'); if (add) add.onclick = () => { readFcDom(); ED.lines.push(newLine(ED.lines.length ? ED.lines[ED.lines.length - 1].breed : null)); drawFc(); };
+  const copy = $('fcCopy'); if (copy) copy.onclick = () => {
+    readFcDom();
+    for (let k = 1; k <= 14; k++) { const p = fcEntry(ED.h, addDays(ED.set, -k)); if (p && !p.row.no_set && p.lines.length) { ED.lines = p.lines.map(lineFromDb); drawFc(); toast(`Copied from set date ${th(addDays(ED.set, -k))}`); return; } }
+    toast('No previous setting found in the last 14 days');
+  };
+  $('fcLines').addEventListener('input', calcFc);
+  $('fcLines').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; readFcDom(); ED.lines.splice(+b.dataset.del, 1); if (!ED.lines.length) ED.lines.push(newLine()); drawFc(); });
+  calcFc();
+}
+function readFcDom() {
+  ED.no_set = $('fcNo').checked; ED.by = $('fcBy').value.trim(); ED.note = $('fcNoteIn').value.trim();
+  ED.lines = [...document.querySelectorAll('#fcLines tr')].map(tr => {
+    const g = k => tr.querySelector(`[data-k="${k}"]`), n = k => g(k) ? +g(k).value || 0 : 0;
+    return {breed: g('breed').value, eggs_set: Math.round(n('eggs_set')), hatch_pct: n('hatch_pct'), chicks: Math.round(n('chicks')), egg_age: g('egg_age').value.trim()};
+  });
+}
+function calcFc() {
+  let tot = 0;
+  document.querySelectorAll('#fcLines tr').forEach(tr => {
+    const g = k => +(tr.querySelector(`[data-k="${k}"]`) || {}).value || 0;
+    const chicks = Math.round(ED.gp ? g('chicks') : g('eggs_set') * g('hatch_pct') / 100);
+    tot += chicks;
+    const d = tr.querySelector('[data-doc]'); if (d) d.textContent = nf(chicks);
+  });
+  const t = $('fcTot'); if (t) t.textContent = `${nf(tot)} ${ED.gp ? 'by-product chicks' : 'chicks'}`;
+}
+async function saveFc() {
+  readFcDom();
+  const lines = ED.no_set ? [] : ED.lines.filter(l => (ED.gp ? l.chicks : l.eggs_set) > 0)
+    .map(l => ({breed: l.breed, ...(ED.gp ? {chicks: l.chicks} : {eggs_set: l.eggs_set, hatch_pct: l.hatch_pct}), egg_age: l.egg_age || null}));
+  const r = await attempt(() => rpc('upsert_forecast', {p_hatchery: ED.h, p_set_date: ED.set, p_no_set: ED.no_set, p_lines: lines, p_note: ED.note || null, p_entered_by_name: ED.by || null}));
+  if (!r.ok) return;
+  closeDlg(); toast('Forecast saved');
+  await afterWrite();
+}
+
+
+const calStart = () => state.calStart || weekStart(state.today);
+const sumQty = rows => rows.reduce((s, b) => s + b.qty, 0);
+const farmsText = rows => { const n = new Set(rows.map(b => b.farm_name)).size; return `${n} farm${n > 1 ? 's' : ''}`; };
+const byCustType = rows => CUST_TYPES.map(t => ({t, rows: rows.filter(b => b.cust_type === t)})).filter(g => g.rows.length);
+
+// Who the chicks go to: active bookings per delivery day by customer type.
+function renderCustMix() {
+  const start = calStart(), act = state.bookings.filter(b => ACTIVE.includes(b.status));
+  const on = d => act.filter(b => b.delivery_date === d);
+  const cell = (rows, d, t) => rows.length ? `<button type="button" class="ref" data-act="custDay" data-id="${d}|${esc(t)}">${nf(sumQty(rows))}</button><span class="s">${farmsText(rows)}</span>` : '–';
+  const head = `<tr><th class="l">Delivery day</th>${CUST_TYPES.map(t => `<th>${esc(t)}</th>`).join('')}<th>Total booked</th></tr>`;
+  let body = '';
+  for (let w = 0; w < 6; w++) {
+    const ws = addDays(start, w * 7), days = [...Array(7)].map((_, i) => addDays(ws, i)), wk = days.flatMap(on), tot = sumQty(wk);
+    body += `<tr class="wk"><td>Week ${weekNo(ws)} · ${th(ws).slice(0, 5)}–${th(addDays(ws, 6)).slice(0, 5)}</td>${CUST_TYPES.map(t => { const x = sumQty(wk.filter(b => b.cust_type === t)); return `<td>${x ? `${nf(x)}<span class="s">${Math.round(x / tot * 100)}% of the week</span>` : '–'}</td>`; }).join('')}<td>${tot ? nf(tot) : '–'}</td></tr>`;
+    days.forEach(d => {
+      const rows = on(d), past = windowFor(d, state.today).state === 'past';
+      const cls = `day ${past ? 'past' : ''} ${d === state.today ? 'today' : ''}`;
+      if (!rows.length) { body += `<tr class="${cls} noprod" data-act="day" data-id="${d}" tabindex="0"><td>${dd(d)}</td><td colspan="${CUST_TYPES.length + 1}" class="l">${isDeliveryDay(d) ? 'No bookings yet' : 'No delivery'}</td></tr>`; return; }
+      body += `<tr class="${cls}" data-act="day" data-id="${d}" tabindex="0"><td><b>${dd(d)}</b><span class="s">${rows.length} booking${rows.length > 1 ? 's' : ''} · ${farmsText(rows)}</span>${rows.some(needsMoving) ? MOVE_BADGE : ''}</td>${CUST_TYPES.map(t => `<td>${cell(rows.filter(b => b.cust_type === t), d, t)}</td>`).join('')}<td><b>${nf(sumQty(rows))}</b></td></tr>`;
+    });
+  }
+  $('cal').innerHTML = `<table class="cap"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+}
+
+// ── Map view ──────────────────────────────────────────────────────────────
+// Farms carry a town name, not coordinates, so each booking is placed at its
+// town (approximate), else its state, else its region.
+const TOWN_LL = {
+  'kangar': [6.44, 100.20], 'alor setar': [6.12, 100.37], 'alor star': [6.12, 100.37], 'sungai petani': [5.65, 100.49], 'kulim': [5.37, 100.56], 'langkawi': [6.35, 99.80],
+  'george town': [5.41, 100.33], 'butterworth': [5.40, 100.36], 'seberang perai': [5.38, 100.43], 'bukit mertajam': [5.36, 100.46],
+  'ipoh': [4.60, 101.08], 'taiping': [4.85, 100.74], 'kuala kangsar': [4.77, 100.94], 'k.kangsar': [4.77, 100.94], 'k. kangsar': [4.77, 100.94], 'sayong': [4.79, 100.97],
+  'teluk intan': [4.02, 101.02], 'manjung': [4.21, 100.66], 'sitiawan': [4.22, 100.70], 'kampar': [4.31, 101.15], 'batu gajah': [4.47, 101.04], 'lumut': [4.23, 100.63], 'gerik': [5.43, 101.13], 'parit buntar': [5.13, 100.49],
+  'kuala lumpur': [3.14, 101.69], 'kl': [3.14, 101.69], 'shah alam': [3.07, 101.52], 'klang': [3.04, 101.45], 'petaling': [3.10, 101.60], 'subang': [3.08, 101.58], 'puchong': [3.03, 101.62], 'kajang': [2.99, 101.79],
+  'sepang': [2.69, 101.75], 'rawang': [3.32, 101.58], 'kuala selangor': [3.34, 101.25], 'sabak bernam': [3.77, 100.99], 'banting': [2.81, 101.50], 'putrajaya': [2.93, 101.69], 'cyberjaya': [2.92, 101.65],
+  'seri kembangan': [3.02, 101.71], 'seremban': [2.73, 101.94], 'port dickson': [2.52, 101.80], 'nilai': [2.82, 101.80], 'chengkau': [2.54, 102.14], 'rembau': [2.59, 102.09], 'kuala pilah': [2.74, 102.25],
+  'tampin': [2.47, 102.23], 'jelebu': [2.94, 102.07], 'jempol': [2.72, 102.42], 'bahau': [2.81, 102.41],
+  'melaka': [2.19, 102.25], 'malacca': [2.19, 102.25], 'jasin': [2.31, 102.43], 'alor gajah': [2.38, 102.21], 'masjid tanah': [2.35, 102.11],
+  'johor bahru': [1.49, 103.74], 'jb': [1.49, 103.74], 'kluang': [2.03, 103.32], 'muar': [2.04, 102.57], 'batu pahat': [1.85, 102.93], 'segamat': [2.51, 102.82], 'kota tinggi': [1.73, 103.90],
+  'pontian': [1.49, 103.39], 'mersing': [2.43, 103.84], 'kulai': [1.66, 103.60], 'tangkak': [2.27, 102.55], 'yong peng': [2.01, 103.07], 'labis': [2.38, 103.02],
+  'kota bharu': [6.13, 102.24], 'pasir mas': [6.04, 102.14], 'tanah merah': [5.81, 102.15], 'gua musang': [4.88, 101.97], 'machang': [5.77, 102.22],
+  'kuala terengganu': [5.33, 103.14], 'kemaman': [4.23, 103.42], 'dungun': [4.76, 103.42], 'besut': [5.83, 102.55], 'marang': [5.21, 103.21],
+  'kuantan': [3.82, 103.33], 'temerloh': [3.45, 102.42], 'bentong': [3.52, 101.91], 'raub': [3.79, 101.86], 'jerantut': [3.94, 102.36], 'pekan': [3.49, 103.39], 'rompin': [2.80, 103.48],
+  'maran': [3.59, 102.77], 'mentakab': [3.48, 102.35], 'cameron highlands': [4.47, 101.38],
+  'kota kinabalu': [5.98, 116.07], 'sandakan': [5.84, 118.12], 'tawau': [4.24, 117.89], 'lahad datu': [5.03, 118.33], 'keningau': [5.34, 116.16],
+  'kuching': [1.55, 110.35], 'miri': [4.40, 113.99], 'sibu': [2.30, 111.82], 'bintulu': [3.17, 113.04], 'labuan': [5.28, 115.24],
+};
+const STATE_LL = {
+  'perlis': [6.44, 100.20], 'kedah': [6.05, 100.60], 'penang': [5.38, 100.35], 'pulau pinang': [5.38, 100.35], 'perak': [4.60, 101.00], 'selangor': [3.25, 101.50],
+  'negeri sembilan': [2.75, 102.15], 'n. sembilan': [2.75, 102.15], 'n.sembilan': [2.75, 102.15], 'johor': [2.00, 103.30], 'kelantan': [5.40, 102.00],
+  'terengganu': [4.90, 103.00], 'pahang': [3.75, 102.70], 'sabah': [5.40, 117.00], 'sarawak': [2.50, 113.00],
+};
+const REGION_LL = {'Northern': [5.0, 100.7], 'Central': [3.0, 101.7], 'Southern': [2.0, 103.2], 'East Coast': [4.6, 102.9], 'East Malaysia': [3.8, 114.5]};
+// Hatchery sites from the owner (2026-11-13).
+const HATCHERY_GEO = {
+  'Chengkau':   {ll: [2.539806, 102.137750], region: 'Central',  where: 'Chengkau, Negeri Sembilan'},
+  'Kluang':     {ll: [2.150362, 103.436144], region: 'Southern', where: 'Kluang, Johor'},
+  'K.Kangsar':  {ll: [4.833587, 100.899444], region: 'Northern', where: 'Kuala Kangsar, Perak'},
+  'Sg. Sayong': {ll: [1.803260, 103.663213], region: 'Southern', where: 'Sungai Sayong, Johor'},
+  'Kota':       {ll: [2.526138, 102.150889], region: 'Central',  where: 'Kota, Negeri Sembilan'},
+};
+const kwRe = k => new RegExp(`(^|[^a-z])${k.replace(/[.]/g, '\\.')}($|[^a-z])`);
+const TOWN_KEYS = Object.keys(TOWN_LL).sort((a, b) => b.length - a.length).map(k => [k, kwRe(k)]);
+const STATE_KEYS = Object.keys(STATE_LL).sort((a, b) => b.length - a.length).map(k => [k, kwRe(k)]);
+function placeOf(b) {
+  const s = (b.location || '').toLowerCase();
+  const t = TOWN_KEYS.find(([, re]) => re.test(s)); if (t) return {key: t[0], ll: TOWN_LL[t[0]], level: 'town'};
+  const st = STATE_KEYS.find(([, re]) => re.test(s)); if (st) return {key: st[0], ll: STATE_LL[st[0]], level: 'state'};
+  return REGION_LL[b.region] ? {key: 'region:' + b.region, ll: REGION_LL[b.region], level: 'region'} : null;
+}
+
+// One delivery week: who wants chicks where, and what each hatchery can give.
+function weekBalance(ws) {
+  const days = [...Array(7)].map((_, i) => addDays(ws, i));
+  const act = state.bookings.filter(b => ACTIVE.includes(b.status) && days.includes(b.delivery_date));
+  const hs = state.hatcheries.map(h => {
+    let fc = 0, std = 0;
+    days.forEach(d => { const p = state.cap[d] && state.cap[d].per[h.name]; if (!p) return; if (p.source === 'forecast') fc += p.supply; else if (p.source === 'nominal') std += p.supply; });
+    const alloc = act.reduce((s, b) => s + allocsOf(b.id).filter(a => a.hatchery_name === h.name).reduce((x, a) => x + a.qty, 0), 0);
+    return {name: h.name, gp: h.hatchery_type === 'gp', fc, std, supply: fc + std, alloc, geo: HATCHERY_GEO[h.name]};
+  });
+  const demand = sumQty(act), unalloc = act.reduce((s, b) => s + Math.max(0, b.qty - allocSum(b.id)), 0);
+  const places = buildPlaces(act);
+  const regions = Object.keys(REGIONS).map(r => ({r, demand: sumQty(act.filter(b => b.region === r)),
+    supply: hs.filter(h => h.geo && h.geo.region === r).reduce((s, h) => s + h.supply, 0)}));
+  return {days, act, hs, demand, unalloc, supply: hs.reduce((s, h) => s + h.supply, 0), places,
+    unplaced: act.filter(b => !placeOf(b)).length, regions};
+}
+// Customer areas for the map. With a hatchery given, an area counts only the
+// chicks that hatchery is allocated to send there.
+function buildPlaces(rows, hatchery) {
+  const places = {};
+  rows.forEach(b => {
+    const p = placeOf(b); if (!p) return;
+    const al = allocsOf(b.id).filter(a => !hatchery || a.hatchery_name === hatchery);
+    const qty = hatchery ? al.reduce((s, a) => s + a.qty, 0) : b.qty;
+    if (!qty) return;
+    const g = places[p.key] = places[p.key] || {...p, label: b.location || b.region, qty: 0, rows: [], flows: {}};
+    g.qty += qty; g.rows.push(b);
+    al.forEach(a => g.flows[a.hatchery_name] = (g.flows[a.hatchery_name] || 0) + a.qty);
+  });
+  return Object.values(places);
+}
+
+let leafletReady = null;
+function loadLeaflet() {
+  if (window.L) return Promise.resolve();
+  return leafletReady = leafletReady || new Promise((ok, fail) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(css);
+    const js = document.createElement('script'); js.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+    js.onload = ok; js.onerror = () => { leafletReady = null; fail(new Error('Could not load the map library')); }; document.head.appendChild(js);
+  });
+}
+
+// Peninsular Malaysia only; East Malaysia demand is listed beside the map.
+const PENINSULA = [[1.15, 99.55], [6.8, 104.7]];
+const onPeninsula = ll => ll[1] < 105;
+// Travel estimate: straight line × road factor at a chick truck's average
+// speed, no stops. Owner's choice (2026-11-13) over a routing service.
+const ROAD_FACTOR = 1.3, TRUCK_KMH = 60;
+function kmBetween(a, b) {
+  const r = x => x * Math.PI / 180, dLat = r(b[0] - a[0]), dLng = r(b[1] - a[1]);
+  const s = Math.sin(dLat / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(s));
+}
+const roadKm = (a, b) => Math.round(kmBetween(a, b) * ROAD_FACTOR);
+const driveText = km => { const m = Math.round(km / TRUCK_KMH * 60); return m < 60 ? `${m} m` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} m`; };
+// State and district outlines (geoBoundaries, trimmed to the peninsula).
+let geoReady = null;
+const loadGeo = () => geoReady = geoReady || Promise.all(['my-states', 'my-districts'].map(n =>
+  fetch(`./assets/doc-booking/${n}.geojson`).then(r => { if (!r.ok) throw new Error('Could not load the boundary map'); return r.json(); })))
+  .catch(e => { geoReady = null; throw e; });
+
+async function renderMap() {
+  const ws = calStart(), w = weekBalance(ws), signed = n => `<span class="${n < 0 ? 'neg' : 'pos'}">${n < 0 ? '−' : '+'}${nf(Math.abs(n))}</span>`;
+  // Filters narrow the map and the routes; the week totals above them stay whole.
+  const f = state.mapFilter = {h: '', type: '', farm: '', ...state.mapFilter};
+  const farmsThisWeek = [...new Set(w.act.filter(b => !f.type || b.cust_type === f.type).map(b => b.farm_name))].sort((a, b) => a.localeCompare(b));
+  if (f.farm && !farmsThisWeek.includes(f.farm)) f.farm = '';
+  const shown = w.act.filter(b => (!f.type || b.cust_type === f.type) && (!f.farm || b.farm_name === f.farm));
+  const places = buildPlaces(shown, f.h), filtered = !!(f.h || f.type || f.farm);
+  const routes = places.filter(p => onPeninsula(p.ll)).flatMap(p => Object.entries(p.flows).filter(([h]) => HATCHERY_GEO[h])
+    .map(([h, q]) => { const km = roadKm(HATCHERY_GEO[h].ll, p.ll); return {h, p, q, km, t: driveText(km)}; })).sort((a, b) => b.km - a.km);
+  const offRows = places.filter(p => !onPeninsula(p.ll)).flatMap(p => p.rows), showTimes = state.mapTimes !== false;
+  const opt = (v, label, cur) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(label)}</option>`;
+  const filterHtml = `<div class="mfilter">
+    <select id="mfH" aria-label="Hatchery">${opt('', 'All hatcheries', f.h)}${state.hatcheries.map(h => opt(h.name, h.name + (h.hatchery_type === 'gp' ? ' BP' : ''), f.h)).join('')}</select>
+    <select id="mfT" aria-label="Customer type">${opt('', 'All customer types', f.type)}${CUST_TYPES.map(t => opt(t, t, f.type)).join('')}</select>
+    <select id="mfF" aria-label="Customer">${opt('', `All customers (${farmsThisWeek.length})`, f.farm)}${farmsThisWeek.map(n => opt(n, n, f.farm)).join('')}</select></div>
+    ${filtered ? `<div class="mshow">Showing <b>${nf(places.reduce((s, p) => s + p.qty, 0))}</b> chicks to ${places.length} area${places.length === 1 ? '' : 's'}${f.h ? ` from ${esc(f.h)}` : ''}${f.type ? ` · ${esc(f.type)}` : ''}${f.farm ? ` · ${esc(f.farm)}` : ''} <button type="button" class="ref" id="mfClear">Clear filters</button></div>` : ''}`;
+  const anyStd = w.hs.some(h => h.std > 0);
+  // Four weeks back to twelve ahead, each with its booked total, so busy weeks stand out.
+  const wkBooked = s => { const e = addDays(s, 6); return sumQty(state.bookings.filter(b => ACTIVE.includes(b.status) && b.delivery_date >= s && b.delivery_date <= e)); };
+  const weeks = [...new Set([...Array(17)].map((_, i) => addDays(weekStart(state.today), (i - 4) * 7)).concat(ws))].sort();
+  const wkOpts = weeks.map(s => { const n = wkBooked(s); return `<option value="${s}" ${s === ws ? 'selected' : ''}>Week ${weekNo(s)} · ${th(s).slice(0, 5)}–${th(addDays(s, 6)).slice(0, 5)}${n ? ` · ${nf(n)} booked` : ''}${s === weekStart(state.today) ? ' (this week)' : ''}</option>`; }).join('');
+  const side = `<div class="mside"><div class="wknav"><button type="button" class="btn sm" data-act="mapWeek" data-id="-7" aria-label="Previous week">‹</button>
+    <select id="mapWeekSel" aria-label="Week to show">${wkOpts}</select>
+    <button type="button" class="btn sm" data-act="mapWeek" data-id="7" aria-label="Next week">›</button></div>
+    ${filterHtml}
+    <div class="mcards"><div>Customer demand<b>${nf(w.demand)}</b>${w.act.length} bookings</div><div>Hatchery supply<b>${nf(w.supply)}</b>${anyStd ? 'forecast + standard' : 'forecast'}</div><div>Balance<b>${signed(w.supply - w.demand)}</b>${w.supply >= w.demand ? 'spare chicks' : 'short of chicks'}</div></div>
+    <table><thead><tr><th>Hatchery</th><th>Supply</th><th>Allocated</th><th>Free</th></tr></thead><tbody>
+    ${w.hs.map(h => `<tr${f.h === h.name ? ' class="msel"' : ''}><td>${esc(h.name)}${h.gp ? ' BP' : ''}${h.std ? `<span class="src" style="display:block">${h.fc ? `${nf(h.fc)} forecast + ` : ''}${nf(h.std)} standard</span>` : ''}</td><td>${h.supply ? nf(h.supply) : '–'}</td><td>${h.alloc ? nf(h.alloc) : '–'}</td><td>${h.supply || h.alloc ? signed(h.supply - h.alloc) : '–'}</td></tr>`).join('')}
+    ${w.unalloc ? `<tr><td>Not allocated yet</td><td></td><td>${nf(w.unalloc)}</td><td></td></tr>` : ''}</tbody></table>
+    <h3 style="margin-top:16px;font-size:15px">By region · แยกตามภาค</h3>
+    <table><thead><tr><th>Region</th><th>Demand</th><th>Local supply</th><th>Balance</th></tr></thead><tbody>
+    ${w.regions.map(r => `<tr><td>${esc(r.r)}</td><td>${r.demand ? nf(r.demand) : '–'}</td><td>${r.supply ? nf(r.supply) : '–'}</td><td>${r.demand || r.supply ? signed(r.supply - r.demand) : '–'}</td></tr>`).join('')}</tbody></table>
+    <p class="muted" style="font-size:12px">Local supply is the hatcheries in that region. A minus means chicks have to travel in from another region.
+    Customer circles sit at the farm’s town (approximate).${w.unplaced ? ` ${w.unplaced} booking(s) have no recognisable location and are not on the map.` : ''}${offRows.length ? ` <b>${nf(sumQty(offRows))}</b> chicks to East Malaysia (${farmsText(offRows)}) are not on this map.` : ''}</p>
+    <h3 style="margin-top:16px;font-size:15px">Routes · เส้นทาง (estimated)</h3>
+    <label style="font-size:13px;display:flex;gap:6px;align-items:center;margin:4px 0 6px"><input type="checkbox" id="mapTimes" ${showTimes ? 'checked' : ''}> Show travel time on the map</label>
+    <table><thead><tr><th>Hatchery → area</th><th>Chicks</th><th>Road km</th><th>Drive</th></tr></thead><tbody>
+    ${routes.length ? routes.map(r => `<tr><td>${esc(r.h)} → ${esc(r.p.label)}</td><td>${nf(r.q)}</td><td>≈ ${nf(r.km)}</td><td>≈ ${r.t}</td></tr>`).join('') : '<tr><td colspan="4" class="muted">No allocated bookings on the peninsula this week</td></tr>'}</tbody></table>
+    <p class="muted" style="font-size:12px">Road distance ≈ straight line × ${ROAD_FACTOR}; drive time at ${TRUCK_KMH} km/h average, without stops. Boundaries: geoBoundaries (OpenStreetMap, ODbL; CC BY 3.0).</p></div>`;
+  if (state.map) { state.map.remove(); state.map = null; }
+  $('cal').innerHTML = `<div class="mapgrid"><div class="mapwrap"><div id="mapBox" role="img" aria-label="Map of customers and hatcheries for week ${weekNo(ws)}"></div></div>${side}</div>`;
+  $('mapWeekSel').onchange = e => { state.calStart = e.target.value; showTab('capacity'); };
+  const redraw = () => renderMap().catch(err => toast(err.message || String(err), true));
+  $('mapTimes').onchange = e => { state.mapTimes = e.target.checked; redraw(); };
+  $('mfH').onchange = e => { f.h = e.target.value; redraw(); };
+  $('mfT').onchange = e => { f.type = e.target.value; redraw(); };
+  $('mfF').onchange = e => { f.farm = e.target.value; redraw(); };
+  if ($('mfClear')) $('mfClear').onclick = () => { state.mapFilter = {}; redraw(); };
+  try { await loadLeaflet(); } catch (e) { $('mapBox').innerHTML = `<p class="muted" style="padding:16px">${esc(e.message)}. The figures on the right are still correct.</p>`; return; }
+  if (state.calView !== 'map' || !$('mapBox')) return;
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const col = {cust: css('--yolk') || '#e0a400', flow: css('--teal') || '#0f766e', short: css('--bad') || '#c0392b',
+    land: css('--surface') || '#fff', line: css('--line') || '#d0d7d4', state: css('--muted') || '#5b6b66'};
+  let geo = null;
+  try { geo = await loadGeo(); } catch (e) { toast(e.message, true); }
+  if (state.calView !== 'map' || !$('mapBox')) return;
+  const prev = state.mapView;
+  const map = state.map = L.map('mapBox', {scrollWheelZoom: false, zoomSnap: 0.25, minZoom: 6, maxZoom: 11, maxBounds: L.latLngBounds(PENINSULA).pad(0.4)});
+  map.attributionControl.addAttribution('Boundaries © geoBoundaries');
+  if (prev) map.setView(prev.c, prev.z); else map.fitBounds(PENINSULA);
+  if (geo) {
+    L.geoJSON(geo[1], {interactive: false, style: {color: col.line, weight: 0.7, fillColor: col.land, fillOpacity: 1}}).addTo(map);
+    L.geoJSON(geo[0], {interactive: false, style: {color: col.state, weight: 1.6, fill: false}, onEachFeature: (f, l) => {
+      if (['Kuala Lumpur', 'Putrajaya'].includes(f.properties.name)) return;
+      L.marker(l.getBounds().getCenter(), {interactive: false, keyboard: false, icon: L.divIcon({className: '', html: `<span class="stlbl">${esc(f.properties.name)}</span>`, iconSize: null})}).addTo(map);
+    }}).addTo(map);
+  }
+  // Sizes scale against the whole week, so a filtered view keeps its proportions.
+  const maxQ = Math.max(1, ...w.places.map(p => p.qty)), maxF = Math.max(1, ...w.places.flatMap(p => Object.values(p.flows)));
+  routes.forEach(r => {
+    const a = HATCHERY_GEO[r.h].ll, b = r.p.ll;
+    L.polyline([a, b], {color: col.flow, weight: 1.5 + 4 * r.q / maxF, opacity: .85, dashArray: '7 6'})
+      .bindTooltip(`${esc(r.h)} → ${esc(r.p.label)}: ${nf(r.q)} chicks · ≈ ${nf(r.km)} km · ≈ ${r.t}`).addTo(map);
+    if (showTimes) L.marker([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], {interactive: false, keyboard: false, icon: L.divIcon({className: '', html: `<span class="rtlbl">${r.t}</span>`, iconSize: null})}).addTo(map);
+  });
+  places.forEach(p => {
+    if (!onPeninsula(p.ll)) return;
+    const types = byCustType(p.rows).map(g => `${esc(g.t)} ${nf(sumQty(g.rows))}`).join(' · ');
+    const farms = p.rows.map(b => `<div>${esc(b.farm_name)} · ${nf(b.qty)} <span style="opacity:.7">${dd(b.delivery_date)}${allocText(b.id) ? ' · ' + esc(allocText(b.id)) : ' · not allocated'}</span></div>`).join('');
+    L.circleMarker(p.ll, {radius: 6 + 22 * Math.sqrt(p.qty / maxQ), color: '#7a5200', weight: 1, fillColor: col.cust, fillOpacity: .7})
+      .bindTooltip(`${esc(p.label)}: ${nf(p.qty)}`)
+      .bindPopup(`<b>${esc(p.label)}</b>${p.level !== 'town' ? ` <i>(${p.level} only)</i>` : ''}<div>${nf(p.qty)} chicks · ${farmsText(p.rows)}</div><div style="margin:4px 0">${types}</div>${farms}`, {maxWidth: 320}).addTo(map);
+  });
+  w.hs.forEach(h => {
+    if (!h.geo) return;
+    const free = h.supply - h.alloc, dim = f.h && f.h !== h.name ? 0.35 : 1;
+    L.circleMarker(h.geo.ll, {radius: 4, color: '#fff', weight: 1.5, fillColor: free < 0 ? col.short : col.flow, fillOpacity: dim, opacity: dim, interactive: false}).addTo(map);
+    L.marker(h.geo.ll, {opacity: dim, icon: L.divIcon({className: '', html: `<span class="hmk" style="transform:translate(-50%,${h.gp ? '15%' : '-115%'});${free < 0 ? `background:${col.short}` : ''}">${esc(h.name)}${h.gp ? ' BP' : ''}</span>`, iconSize: null})})
+      .bindPopup(`<b>${esc(h.name)} hatchery</b><div>${esc(h.geo.where)}</div><div>Supply ${nf(h.supply)} · allocated ${nf(h.alloc)} · ${free < 0 ? 'over by ' + nf(-free) : nf(free) + ' free'}</div>
+        <button type="button" class="btn sm" style="margin-top:6px" data-act="mapHatch" data-id="${esc(f.h === h.name ? '' : h.name)}">${f.h === h.name ? 'Show all hatcheries' : 'Show only this hatchery'}</button>`).addTo(map);
+  });
+  map.on('moveend', () => state.mapView = {c: map.getCenter(), z: map.getZoom()});
+}
+
+function renderCal() {
+  const view = state.calView || 'cap';
+  $('capLegend').hidden = view !== 'cap';
+  document.querySelectorAll('#capView button').forEach(b => b.classList.toggle('on', b.dataset.id === view));
+  if (view !== 'map' && state.map) { state.map.remove(); state.map = null; }
+  if (view === 'cust') return renderCustMix();
+  if (view === 'map') return renderMap().catch(e => toast(e.message || String(e), true));
+  const start = calStart(), hs = state.hatcheries, planning = isPlanning(state.profile);
+  const head = `<tr><th class="l">Delivery day</th><th class="l">Window</th>${hs.map(h => `<th>${esc(h.name)}${h.hatchery_type === 'gp' ? ' BP' : ''}</th>`).join('')}<th>Not allocated</th><th>Total booked / forecast</th></tr>`;
+  let body = '';
+  for (let w = 0; w < 6; w++) {
+    const ws = addDays(start, w * 7), days = [...Array(7)].map((_, i) => addDays(ws, i)), caps = days.map(d => state.cap[d]).filter(Boolean);
+    const wt = tally(caps.flatMap(dayCells));
+    body += `<tr class="wk"><td colspan="2">Week ${weekNo(ws)} · ${th(ws).slice(0, 5)}–${th(addDays(ws, 6)).slice(0, 5)} <span class="s">eggs set week ${weekNo(addDays(ws, -21))}</span></td>${hs.map(h => `<td>${tallyText(tally(caps.map(c => capCell(c, h.name))))}</td>`).join('')}<td></td><td class="${tallyOver(wt) ? 'bad' : ''}">${tallyText(wt)}</td></tr>`;
+    days.forEach(d => {
+      const c = state.cap[d], win = windowFor(d, state.today);
+      if (!c) { body += `<tr><td>${dd(d)}</td><td colspan="${hs.length + 3}" class="l muted">No data</td></tr>`; return; }
+      const t = tally(dayCells(c)), over = tallyOver(t), deliv = isDeliveryDay(d), prod = hasProduction(d), un = c.bookedBy[''] || 0;
+      const n = state.bookings.filter(b => b.delivery_date === d && ACTIVE.includes(b.status)).length;
+      const lead = `<td><b>${dd(d)}</b>${n ? `<span class="s">${n} booking${n > 1 ? 's' : ''}</span>` : ''}${state.bookings.some(b => b.delivery_date === d && needsMoving(b)) ? MOVE_BADGE : ''}</td>
+        <td class="l">${deliv ? `<span class="st st-${win.state}">${win.state === 'open' ? 'Open' : win.state === 'late' ? 'Approval' : win.state === 'closed' ? 'Closed' : 'Delivered'}</span><span class="s">${win.lead >= 0 ? win.lead + ' days left' : ''}</span>`
+          : `<span class="st st-past">No delivery</span><span class="s">${prod ? 'Planning moves customers here' : 'not a delivery day'}</span>`}</td>`;
+      const cls = `day ${win.state === 'past' ? 'past' : ''} ${d === state.today ? 'today' : ''}`;
+      if (!prod && !t.booked) { body += `<tr class="${cls} noprod" data-act="day" data-id="${d}" tabindex="0">${lead}<td colspan="${hs.length + 2}" class="l">No production · ไม่มีการผลิต</td></tr>`; return; }
+      const pct = t.fc ? Math.min(100, t.booked / t.fc * 100) : 100;
+      body += `<tr class="${cls} ${over ? 'over' : ''}" data-act="day" data-id="${d}" tabindex="0">${lead}
+        ${hs.map(h => capCellHtml(capCell(c, h.name))).join('')}
+        <td class="${un ? 'un' : ''}">${un ? (planning ? `<button type="button" class="ref" style="color:inherit;text-decoration:underline" data-act="unalloc" data-id="${d}" title="Allocate in Approvals">${nf(un)}</button>` : nf(un)) : '–'}</td>
+        <td class="${over ? 'bad' : !prod ? 'un' : ''}">${tallyText(t)}${t.fcN ? `<span class="bar"><i class="${over ? 'x' : pct > 85 ? 'w' : ''}" style="width:${pct}%"></i></span>` : ''}<span class="s">${!prod ? 'no production' : !t.fcN ? 'forecast not entered' : t.waitN ? 'partly entered' : 'forecast'}</span></td></tr>`;
+      if (!deliv && prod && win.state !== 'past') body += `<tr class="xrow" data-act="day" data-id="${d}" tabindex="0"><td colspan="${hs.length + 4}">${extraDayText(d)}</td></tr>`;
+    });
+  }
+  $('cal').innerHTML = `<table class="cap"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+}
+function capCellHtml(x) {
+  if (x.source === 'closed') return `<td class="cl">${x.booked ? `<span class="un">${nf(x.booked)}</span> ` : ''}<span class="src">closed</span></td>`;
+  if (x.source === 'nominal') return `<td>${nf(x.booked)} / – <span class="src">not entered</span></td>`;
+  return `<td class="${tallyOver(tally([x])) ? 'bad' : ''}">${nf(x.booked)} / ${nf(x.supply)} <span class="src">${x.no_set ? '⊘' : '●'}</span></td>`;
+}
+function showDay(d, onlyType) {
+  const list = state.bookings.filter(b => b.delivery_date === d && ACTIVE.includes(b.status)), c =state.cap[d] || {per: {}, bookedBy: {}, booked: 0, supply: 0}, win = windowFor(d, state.today);
+  const dow = dowOf(d), t = tally(dayCells(c));
+  const groups = byCustType(list).filter(g => !onlyType || g.t === onlyType);
+  const per =state.hatcheries.map(h => { const x = capCell(c, h.name);
+    const [label, val] = x.source === 'forecast' ? [x.no_set ? 'No setting' : h.hatchery_type === 'gp' ? 'By-product forecast' : 'Forecast', `${nf(x.booked)} / ${nf(x.supply)}`]
+      : x.source === 'nominal' ? ['Not entered', `${nf(x.booked)} / –`]
+      : [`Closed · no production ${DOW[dow]}`, x.booked ? `<span style="color:var(--warn);font-weight:600">${nf(x.booked)}</span>` : '–'];
+    return `<div class="sum-row"><span>${esc(h.name)} <span class="src">${label}</span></span><span>${val}</span></div>`; }).join('');
+  const un = c.bookedBy[''] || 0, planning = isPlanning(state.profile), deliv = isDeliveryDay(d), prod = hasProduction(d);
+  const canBook = visibleTabs().some(t => t.id === 'new') && deliv && (win.state === 'open' || win.state === 'late');
+  const allocBtn = b => allowedActions(b, state.profile, state.today).has('allocate') && allocSum(b.id) !== b.qty ? ` <button type="button" class="btn sm" data-act="allocate" data-id="${esc(b.id)}">Allocate</button>` : '';
+  const banner = deliv ? '' : prod ? `<div class="state late" style="margin:0 0 8px">Not a regular delivery day. ${extraDayText(d)}</div>`
+    : `<div class="state closed" style="margin:0 0 8px">No hatchery produces on ${DOW_LONG[dow]} · ไม่มีโรงฟักผลิตวัน${DOW_TH[dow]}</div>`;
+  // Kota's extra chicks go to customers already due within a few days of it.
+  const extra = !deliv && prod && win.state !== 'past';
+  const movable = !extra ? [] : state.bookings.filter(b => b.delivery_date !== d && Math.abs(diff(b.delivery_date, d)) <= 3
+    && ['pending', 'approved'].includes(b.status) && !b.change_request && b.delivery_date >= state.today);
+  const moveHere = b => allowedActions(b, state.profile, state.today).has('move') ? ` <button type="button" class="btn sm" data-act="moveHere" data-id="${esc(b.id)}" data-date="${d}">Move here</button>` : '';
+  const candidates = !extra ? '' : `<h4 style="margin:14px 0 6px;font-size:14px">Bookings that could move here · ลูกค้าที่ย้ายมาวันนี้ได้</h4>${movable.length
+    ? movable.map(b => `<div class="sum-row"><span><button type="button" class="ref" data-act="open" data-id="${esc(b.id)}">${esc(b.id)}</button> ${esc(b.farm_name)} <span class="src">now ${dd(b.delivery_date)} · ${esc(allocText(b.id) || 'not allocated')}</span></span><span>${nf(b.qty)} <span class="badge ${STATUS[b.status][1]}">${STATUS[b.status][0]}</span>${moveHere(b)}</span></div>`).join('')
+    : '<p class="muted">No pending or confirmed bookings within 3 days of this date</p>'}`;
+  openDlg(thDow(d), `<p class="muted" style="margin-top:0;font-size:13px">Egg set ${thDow(addDays(d, -21))} · booked / forecast</p>${banner}${per}${un ? `<div class="sum-row"><span>${planning ? `<button type="button" class="ref" data-act="unalloc" data-id="${d}">Hatchery not allocated</button>` : 'Hatchery not allocated'}</span><span>${nf(un)}</span></div>` : ''}
+    <div class="sum-row" style="font-weight:700"><span>Total</span><span style="${tallyOver(t) ? 'color:var(--bad)' : ''}">${tallyText(t)}</span></div>
+    <h4 style="margin:14px 0 6px;font-size:14px">Bookings by customer type · ลูกค้าแยกตามประเภท</h4>${onlyType ? `<p class="muted" style="margin:0;font-size:13px">Showing ${esc(onlyType)} only · <button type="button" class="ref" data-act="day" data-id="${d}">Show all types</button></p>` : ''}${groups.length ? groups.map(g => `<div class="sum-row grp"><span>${esc(g.t)} · ${farmsText(g.rows)}</span><span>${nf(sumQty(g.rows))}</span></div>${g.rows.map(b => `<div class="sum-row"><span><button type="button" class="ref" data-act="open" data-id="${esc(b.id)}">${esc(b.id)}</button> ${esc(b.farm_name)} <span class="src">${esc(b.location || '–')} · ${esc(b.region)} · ${esc(breedName(b.breed))}${allocText(b.id) ? ' · ' + esc(allocText(b.id)) : ''}</span></span><span>${nf(b.qty)} <span class="badge ${STATUS[b.status][1]}">${STATUS[b.status][0]}</span>${needsMoving(b) ? ' ' + MOVE_BADGE + moveBtn(b) : ''}${allocBtn(b)}</span></div>`).join('')}`).join('') : '<p class="muted">No bookings yet</p>'}
+    ${candidates}`,
+    canBook ? [['Book this date', 'pri', () => { closeDlg(); resetForm(); $('delivery_date').value = d; location.hash = '#new'; }]] : []);
+}
+
+
+const ACTIONS = {
+  open: el => showDetail(el.dataset.id),
+  edit: el => startEdit(el.dataset.id),
+  cancel: el => requestCancel(el.dataset.id),
+  confirm: el => showConfirm(el.dataset.id),
+  approve: el => decide(el, true),
+  reject: el => decide(el, false),
+  allhere: el => allHere(el),
+  saveAlloc: el => saveAllocation(el.closest('.qcard').querySelector('.alloc'), false),
+  allocate: el => openAllocate(el.dataset.id),
+  move: el => openMove(el.dataset.id),
+  moveHere: el => openMove(el.dataset.id, el.dataset.date),
+  unalloc: el => { closeDlg(); state.focusDate = el.dataset.id; if (location.hash === '#approvals') showTab('approvals'); else location.hash = '#approvals'; },
+  fc: el => { const [h, set] = el.dataset.id.split('|'); openFc(h, set); },
+  day: el => showDay(el.dataset.id),
+  custDay: el => { const i = el.dataset.id.indexOf('|'); showDay(el.dataset.id.slice(0, i), el.dataset.id.slice(i + 1)); },
+  capView: el => { state.calView = el.dataset.id; renderCal(); },
+  mapHatch: el => { state.mapFilter = {...state.mapFilter, h: el.dataset.id}; renderMap().catch(e => toast(e.message || String(e), true)); },
+  mapWeek: el => { state.calStart = addDays(calStart(), +el.dataset.id); showTab('capacity'); },
+  lf: el => { state.list.filter = el.dataset.id; renderList(); },
+  mine: () => { state.list.mine = !state.list.mine; renderList(); },
+  step: el => $('p' + el.dataset.id).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}),
+  alt: el => { $('delivery_date').value = el.dataset.id; onDeliveryChange(); },
+  submit: () => submitForm(),
+  discard: () => { resetForm(); location.hash = '#bookings'; },
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t || t.disabled) return;
+  const fn = ACTIONS[t.dataset.act]; if (fn) fn(t);
+});
+document.addEventListener('keydown', e => {
+  const r = e.target.closest && e.target.closest('tr[data-act="day"]');
+  if (r && e.target === r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showDay(r.dataset.id); }
+});
+document.addEventListener('input', e => { const el = e.target.closest && e.target.closest('.alloc'); if (el) updateAlloc(el); });
+$('dlgX').onclick = closeDlg;
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) closeDlg(); });
+$('farm_name').addEventListener('input', onFarmInput);
+$('location').addEventListener('input', () => { detectRegion(); updateSummary(); });
+$('region').onchange = () => { state.form.regionSrc = $('region').value ? 'manual' : ''; detectRegion(); updateSummary(); };
+$('houseCount').oninput = $('totalBirds').oninput = $('splitTotal').onclick = () => { splitHouses(); updateSummary(); };
+$('houses').addEventListener('input', () => { $('totalBirds').value = qtyOf({houses: readHouses()}); updateSummary(); });
+$('vac').addEventListener('change', updateSummary);
+$('cust_type').addEventListener('input', () => { renderSex(); updateSummary(); });
+['flex_before', 'flex_after', 'tol_plus', 'tol_minus', 'breed', 'phone', 'email', 'sales_rep', 'late_reason'].forEach(k => $(k).addEventListener('input', updateSummary));
+$('delivery_date').addEventListener('input', onDeliveryChange);
+$('q').oninput = () => { state.list.q = $('q').value; renderList(); };
+$('fcH').onchange = () => { state.fc.h = $('fcH').value; renderForecast(); };
+$('fcRange').onchange = () => { state.fc.range = $('fcRange').value; renderForecast(); };
+$('capPrev').onclick = () => { state.calStart = addDays(calStart(), -7); showTab('capacity'); };
+$('capNext').onclick = () => { state.calStart = addDays(calStart(), 7); showTab('capacity'); };
+$('capNow').onclick = () => { state.calStart = null; showTab('capacity'); };
+$('signOut').onclick = $('signOut2').onclick = () => sb.auth.signOut();
+window.addEventListener('hashchange', () => { if (state.profile) showTab(location.hash.slice(1)); });
+
+
+function showOnly(id) {
+  ['v-loading', 'v-login', 'v-noaccess'].forEach(x => $(x).hidden = x !== id);
+  if (id) TABS.forEach(t => $('v-' + t.id).hidden = true);
+  $('nav').hidden = !!id;
+}
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('loginErr'); err.hidden = true; $('loginBtn').disabled = true;
+  const {data, error} = await sb.auth.signInWithPassword({email: $('loginEmail').value.trim(), password: $('loginPw').value});
+  $('loginBtn').disabled = false;
+  if (error) { err.textContent = error.message; err.hidden = false; return; }
+  boot(data.user);
+});
+
+async function boot(user) {
+  if (state.user) return;
+  state.user = user;
+  showOnly('v-loading');
+  const {data: profile} = await sb.from('profiles').select('*').eq('id', user.id).single();
+  $('userbar').hidden = false;
+  $('whoName').textContent = (profile && (profile.name || profile.email)) || user.email;
+  if (!hasAnyBookingRole(profile)) {
+    $('noaccessWho').textContent = `Signed in as ${user.email}`;
+    showOnly('v-noaccess');
+    return;
+  }
+  state.profile = profile;
+  const shown = profile.role === 'admin' || rolesOf(profile).includes('admin') ? ['admin'] : rolesOf(profile);
+  $('whoRoles').innerHTML = shown.map(r => `<span class="rchip">${esc(r)}${r === 'hatchery' && profile.hatchery_name ? ' · ' + esc(profile.hatchery_name) : ''}</span>`).join(' ');
+  try { await loadLookups(); } catch (e) { toast(e.message || String(e), true); }
+  fillFormSelects(); resetForm();
+  sb.channel('doc-booking')
+    .on('postgres_changes', {event: '*', schema: 'public', table: 'bookings'}, scheduleRefresh)
+    .on('postgres_changes', {event: '*', schema: 'public', table: 'booking_allocations'}, scheduleRefresh)
+    .on('postgres_changes', {event: '*', schema: 'public', table: 'forecasts'}, scheduleRefresh)
+    .on('postgres_changes', {event: '*', schema: 'public', table: 'forecast_lines'}, scheduleRefresh)
+    .on('postgres_changes', {event: '*', schema: 'public', table: 'hatchery_schedule'}, () => loadSchedule().then(scheduleRefresh, () => {}))
+    .subscribe();
+  showOnly(null);
+  await showTab(location.hash.slice(1));
+}
+
+// Sticky table headers and the pinned map sit just below the sticky page header.
+const hdr = document.querySelector('header');
+const setHdrH = () => document.documentElement.style.setProperty('--hdr-h', hdr.offsetHeight + 'px');
+new ResizeObserver(setHdrH).observe(hdr); setHdrH();
+
+async function init() {
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  sb.auth.onAuthStateChange(evt => { if (evt === 'SIGNED_OUT') location.reload(); });
+  const {data: {session}} = await sb.auth.getSession();
+  if (session) boot(session.user); else showOnly('v-login');
+}
+init();
+</script>
+</body>
+</html>

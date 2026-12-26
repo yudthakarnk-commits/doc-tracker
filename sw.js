@@ -1,5 +1,6 @@
-/* DOC Tracker — Service Worker v1.6 */
-const CACHE = 'doc-tracker-v5';
+/* DOC Tracker — Service Worker v1.7 */
+// v6 drops copies of doc-booking.html cached by earlier versions.
+const CACHE = 'doc-tracker-v6';
 const CDN_CACHE = 'doc-tracker-cdn-v3';
 
 // Two pages share this origin (and therefore the Supabase session):
@@ -44,6 +45,10 @@ self.addEventListener('fetch', event => {
   // Skip non-GET and chrome-extension requests
   if (request.method !== 'GET') return;
   if (!url.protocol.startsWith('http')) return;
+
+  // DOC Booking has no offline mode: a cached copy would show stale capacity and
+  // hide new releases, so the browser loads it straight from the network.
+  if (url.origin === self.location.origin && url.pathname.endsWith('/doc-booking.html')) return;
 
   // Skip Supabase auth/realtime — always network
   if (url.hostname.includes('supabase.co') || url.hostname.includes('supabase.in')) return;
