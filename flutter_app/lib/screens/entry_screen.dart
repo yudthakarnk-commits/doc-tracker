@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../i18n.dart';
 import '../models/doc_record.dart';
 import '../services/data_service.dart';
+import '../week.dart';
 import 'entry_form_screen.dart';
 import 'widgets/driver_qr_dialog.dart';
 
@@ -17,7 +18,7 @@ class EntryScreen extends StatefulWidget {
 
 class _EntryScreenState extends State<EntryScreen> {
   String _search = '';
-  int? _week;
+  WeekKey? _week;
 
   @override
   Widget build(BuildContext context) {
@@ -25,10 +26,10 @@ class _EntryScreenState extends State<EntryScreen> {
     return AnimatedBuilder(
       animation: svc,
       builder: (context, _) {
-        final weeks = svc.weeksByRecency();
+        final weeks = weeksByRecency(svc.records);
         var rows = svc.records;
         if (_week != null) {
-          rows = rows.where((r) => r.weekNo == _week).toList();
+          rows = rows.where((r) => r.weekKey == _week).toList();
         }
         if (_search.isNotEmpty) {
           final q = _search.toLowerCase();
@@ -59,15 +60,15 @@ class _EntryScreenState extends State<EntryScreen> {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  DropdownButton<int?>(
+                  DropdownButton<WeekKey?>(
                     value: _week,
                     hint: const Text('Week'),
                     onChanged: (v) => setState(() => _week = v),
                     items: [
-                      DropdownMenuItem<int?>(
+                      DropdownMenuItem<WeekKey?>(
                           value: null, child: Text(tr('allWeeks'))),
-                      ...weeks.map((w) => DropdownMenuItem<int?>(
-                          value: w, child: Text('Week $w'))),
+                      ...weeks.map((w) => DropdownMenuItem<WeekKey?>(
+                          value: w, child: Text(w.label))),
                     ],
                   ),
                   PopupMenuButton<String>(
@@ -125,9 +126,9 @@ class _EntryScreenState extends State<EntryScreen> {
 
   // ── Copy Week ──
   Future<void> _copyWeekDialog(
-      BuildContext context, DataService svc, List<int> weeks) async {
+      BuildContext context, DataService svc, List<WeekKey> weeks) async {
     if (weeks.isEmpty) return;
-    int source = weeks.first;
+    WeekKey source = weeks.first;
     int offset = 1;
     var busy = false;
     await showDialog<void>(
@@ -142,12 +143,12 @@ class _EntryScreenState extends State<EntryScreen> {
               Row(children: [
                 Text('${tr('cwSource')}: '),
                 const Spacer(),
-                DropdownButton<int>(
+                DropdownButton<WeekKey>(
                   value: source,
                   onChanged: (v) => setD(() => source = v!),
                   items: weeks
-                      .map((w) => DropdownMenuItem(
-                          value: w, child: Text('Week $w')))
+                      .map((w) =>
+                          DropdownMenuItem(value: w, child: Text(w.label)))
                       .toList(),
                 ),
               ]),

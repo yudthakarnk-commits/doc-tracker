@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../config.dart';
 import '../i18n.dart';
 import '../services/data_service.dart';
+import '../week.dart';
 
 final _numFmt = NumberFormat('#,##0');
 
@@ -14,7 +15,7 @@ class SummaryScreen extends StatefulWidget {
 }
 
 class _SummaryScreenState extends State<SummaryScreen> {
-  int? _week; // null = pick current/most recent on first build
+  WeekKey? _week; // null = pick current/most recent on first build
 
   static const _typeColors = {
     'Customer': Color(0xFF1E40AF),
@@ -31,14 +32,14 @@ class _SummaryScreenState extends State<SummaryScreen> {
         if (svc.loading && svc.records.isEmpty) {
           return const Center(child: CircularProgressIndicator());
         }
-        final weeks = svc.weeksByRecency();
+        final weeks = weeksByRecency(svc.records);
         if (weeks.isEmpty) return Center(child: Text(tr('noData')));
 
-        final currentWeek = isoWeek(DateTime.now());
+        final currentWeek = WeekKey.of(DateTime.now());
         final selected = _week ??
             (weeks.contains(currentWeek) ? currentWeek : weeks.first);
         final rows =
-            svc.records.where((r) => r.weekNo == selected).toList();
+            svc.records.where((r) => r.weekKey == selected).toList();
 
         // pivot: type -> hatchery -> [ordered, actual]
         final pivot = {
@@ -65,12 +66,12 @@ class _SummaryScreenState extends State<SummaryScreen> {
                       .titleMedium
                       ?.copyWith(fontWeight: FontWeight.w800)),
               const Spacer(),
-              DropdownButton<int>(
+              DropdownButton<WeekKey>(
                 value: selected,
                 onChanged: (v) => setState(() => _week = v),
                 items: weeks
-                    .map((w) => DropdownMenuItem(
-                        value: w, child: Text('Week $w')))
+                    .map((w) =>
+                        DropdownMenuItem(value: w, child: Text(w.label)))
                     .toList(),
               ),
             ]),

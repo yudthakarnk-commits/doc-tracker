@@ -1,0 +1,50 @@
+-- APPLIED to production 27 Dec 2026 as migration
+-- 20261227_week_targets_keep_their_own_year_in_report_view.
+--
+-- Problem
+-- rpt_weekly_hatchery_orientation picked one target and one estimate per bare
+-- week number (PARTITION BY target_week) and dated the row from created_at, the
+-- year it was typed, not the year it is for. The first 2027 target for a week
+-- would therefore replace that week's 2026 target outright.
+--
+-- Fix
+-- Week rows have stored the Monday of their ISO week in target_date since the
+-- 22 Sep backfill. That date is now the week. The created_at guess survives only
+-- as a COALESCE fallback for an undated row.
+--
+-- Checked before applying
+--   doc_targets week rows        113, missing target_date 0
+--   hatchery_estimates week rows  55, missing target_date 0
+--   rows whose created_at year <> target_date year: 0
+--   distinct target_date ISO years: 1 (2026 only, so no 2027 target exists yet)
+--   live view still had the old partition, 46 columns
+--
+-- Checked after applying: nothing moved on today's data.
+--   rows   259 -> 259
+--   digest 987f71ffbad8c78434df73415aab874f -> unchanged
+--          (md5 over week_start|hatchery|target_booking|forecast_doc|doc_booked
+--           |target_company_farm|target_contract_farm|target_customer)
+--   columns 46 -> 46
+--
+-- What it prevents, measured read-only on real week 14 targets plus three
+-- hypothetical 2027 week 14 rows:
+--   old rule  kept 3 of 6 rows, 1 week visible, 2026's 789,500 booking GONE
+--   new rule  kept 6 of 6 rows, 2 weeks visible, 2026 keeps its 789,500
+-- So this is not a labelling problem. Under the old rule a year's target
+-- disappears from the report the moment the next year's is entered.
+--
+-- Rollback: re-run migration 20260823034900 create_weekly_hatchery_reporting_api.
+--
+-- The full statement as applied is in the Supabase migration history under the
+-- name above. It is the previous definition with one change, repeated for both
+-- doc_targets and hatchery_estimates:
+--
+--   row_number() OVER (PARTITION BY period_type, target_week, customer_type ...)
+-- becomes
+--   row_number() OVER (PARTITION BY period_type,
+--       COALESCE(target_date, to_date(isoyear(created_at) || lpad(target_week,2,'0')
+--                                     || '1', 'IYYYIWID')),
+--       customer_type ...)
+--
+-- and the same COALESCE becomes the CTE's week_start, replacing the created_at
+-- derived date.
