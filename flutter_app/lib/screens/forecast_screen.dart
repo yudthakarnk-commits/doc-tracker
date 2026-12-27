@@ -474,7 +474,6 @@ class _WeeklyBars extends StatelessWidget {
     return Column(
       children: weeks.map((w) {
         final d = DateTime.parse(weekFirst[w]!);
-        final end = d.add(const Duration(days: 6));
         final tot = totals[w] ?? 0;
         final types = byType[w] ?? {};
         final sel = selectedWeek == w;
