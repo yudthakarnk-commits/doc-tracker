@@ -52,4 +52,70 @@ void main() {
       expect(weeksByRecency([rec('', 52)]), isEmpty);
     });
   });
+
+  group('WeekKey.of', () {
+    test('agrees with Postgres across the year boundary', () {
+      // date_part('week', ...) in Postgres is the ISO week, and its year is the
+      // ISO week-numbering year, which is what WeekKey has to reproduce.
+      const expected = {
+        '2025-12-22': WeekKey(2025, 52),
+        '2025-12-29': WeekKey(2026, 1),
+        '2026-01-01': WeekKey(2026, 1),
+        '2026-11-08': WeekKey(2026, 45), // Sunday, so the week before it
+        '2026-11-09': WeekKey(2026, 46),
+        '2026-12-21': WeekKey(2026, 52),
+        '2026-12-28': WeekKey(2026, 53), // 2026 has 53 ISO weeks
+      };
+
+      expected.forEach((date, want) {
+        expect(WeekKey.of(DateTime.parse(date)), want, reason: date);
+      });
+    });
+
+    test('isoWeek reports the same week number', () {
+      expect(isoWeek(DateTime.parse('2026-12-28')), 53);
+      expect(isoWeek(DateTime.parse('2025-12-29')), 1);
+    });
+  });
+
+  group('WeekKey.parse', () {
+    test('reads a yyyy-MM-dd record date', () {
+      expect(WeekKey.parse('2026-12-28'), const WeekKey(2026, 53));
+    });
+
+    test('is null on anything else', () {
+      for (final junk in [
+        '',
+        'none',
+        '2026',
+        '2026-12',
+        '2026/12/28',
+        '28-12-2026',
+        '2026-12-28T09:30:00', // a timestamp is not a record_date
+      ]) {
+        expect(WeekKey.parse(junk), isNull, reason: junk);
+      }
+    });
+  });
+
+  group('WeekKey equality', () {
+    test('equal keys are interchangeable as keys and in contains', () {
+      const week52of2026 = WeekKey(2026, 52);
+      final fromDate = WeekKey.of(DateTime.parse('2026-12-21'));
+
+      expect(fromDate, week52of2026);
+      expect(fromDate.hashCode, week52of2026.hashCode);
+      expect({week52of2026: 'picked'}[fromDate], 'picked');
+      expect([week52of2026].contains(fromDate), isTrue);
+    });
+
+    test('the same week number in another year is a different key', () {
+      expect(const WeekKey(2025, 52), isNot(const WeekKey(2026, 52)));
+      expect({const WeekKey(2025, 52): 'a'}[const WeekKey(2026, 52)], isNull);
+    });
+
+    test('label names the year', () {
+      expect(const WeekKey(2026, 52).label, 'Week 52 / 2026');
+    });
+  });
 }

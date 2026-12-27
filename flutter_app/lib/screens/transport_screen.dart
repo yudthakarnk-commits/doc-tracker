@@ -4,6 +4,7 @@ import '../config.dart';
 import '../i18n.dart';
 import '../models/doc_record.dart';
 import '../services/data_service.dart';
+import '../week.dart';
 import 'widgets/driver_qr_dialog.dart';
 
 final _numFmt = NumberFormat('#,##0');
@@ -16,7 +17,7 @@ class TransportScreen extends StatefulWidget {
 }
 
 class _TransportScreenState extends State<TransportScreen> {
-  int? _week;
+  WeekKey? _week;
   String? _hatchery;
 
   @override
@@ -28,14 +29,14 @@ class _TransportScreenState extends State<TransportScreen> {
         if (svc.loading && svc.records.isEmpty) {
           return const Center(child: CircularProgressIndicator());
         }
-        final weeks = svc.weeksByRecency();
+        final weeks = weeksByRecency(svc.records);
         if (weeks.isEmpty) return Center(child: Text(tr('noData')));
 
-        final currentWeek = isoWeek(DateTime.now());
+        final currentWeek = WeekKey.of(DateTime.now());
         final selWeek = _week ??
             (weeks.contains(currentWeek) ? currentWeek : weeks.first);
 
-        var rows = svc.records.where((r) => r.weekNo == selWeek).toList();
+        var rows = svc.records.where((r) => r.weekKey == selWeek).toList();
         if (_hatchery != null) {
           rows = rows.where((r) => r.hatchery == _hatchery).toList();
         }
@@ -62,7 +63,7 @@ class _TransportScreenState extends State<TransportScreen> {
             // ── Filters ──
             Row(children: [
               Expanded(
-                child: DropdownButtonFormField<int>(
+                child: DropdownButtonFormField<WeekKey>(
                   value: selWeek,
                   isExpanded: true,
                   decoration: const InputDecoration(
@@ -71,7 +72,7 @@ class _TransportScreenState extends State<TransportScreen> {
                           EdgeInsets.symmetric(horizontal: 12, vertical: 10)),
                   items: weeks
                       .map((w) =>
-                          DropdownMenuItem(value: w, child: Text('Week $w')))
+                          DropdownMenuItem(value: w, child: Text(w.label)))
                       .toList(),
                   onChanged: (v) => setState(() => _week = v),
                 ),

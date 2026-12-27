@@ -1,9 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../config.dart';
 import '../models/doc_record.dart';
-import '../week.dart' as week_list;
+import '../week.dart';
 
 /// Loads and caches doc_records; notifies listeners on changes.
 class DataService extends ChangeNotifier {
@@ -82,11 +81,9 @@ class DataService extends ChangeNotifier {
   /// Copy the order plan from [sourceWeek] forward by [offsetWeeks] weeks.
   /// Copies order fields only (not actuals); skips rows that already exist.
   /// Returns {created, skipped}.
-  Future<Map<String, int>> copyWeek(int sourceWeek, int offsetWeeks) async {
+  Future<Map<String, int>> copyWeek(WeekKey sourceWeek, int offsetWeeks) async {
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    final src = records
-        .where((r) => r.weekNo == sourceWeek && r.recordDate.isNotEmpty)
-        .toList();
+    final src = records.where((r) => r.weekKey == sourceWeek).toList();
     final payloads = <Map<String, dynamic>>[];
     var skipped = 0;
     for (final r in src) {
@@ -167,7 +164,4 @@ class DataService extends ChangeNotifier {
     }
     return {'matched': matched, 'changes': changes, 'farms': farms.length};
   }
-
-  /// Distinct week numbers sorted by most recent record date.
-  List<int> weeksByRecency() => week_list.weeksByRecency(records);
 }

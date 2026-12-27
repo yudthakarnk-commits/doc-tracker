@@ -1,3 +1,5 @@
+import '../week.dart';
+
 /// Row in the `doc_records` table (same schema as the web app).
 /// `total_ordered` / `total_actual` are generated columns — read-only.
 ///
@@ -100,6 +102,11 @@ class DocRecord {
         distanceKm: _toDouble(j['distance_km']),
         doaCount: _toInt(j['doa_count']),
       );
+
+  /// The week this record belongs to. Null when `record_date` is missing or
+  /// malformed. Grouping and filtering use this, never the [weekNo] int,
+  /// which repeats every year.
+  WeekKey? get weekKey => WeekKey.parse(recordDate);
 
   /// Payload for insert/update — only the fields this app edits, so an
   /// update never wipes columns the mobile form doesn't include.

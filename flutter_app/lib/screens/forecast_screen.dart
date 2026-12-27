@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../config.dart';
 import '../i18n.dart';
 import '../models/doc_record.dart';
 import '../services/data_service.dart';
+import '../week.dart';
 
 final _nf = NumberFormat('#,##0');
 
 /// One projected future placement.
 class _FRow {
   final String farm, ctype, hatchery, breed, anchorDate, forecastDate;
-  final int week, cycle, qty;
+  final WeekKey week;
+  final int cycle, qty;
   _FRow(this.farm, this.ctype, this.hatchery, this.breed, this.anchorDate,
       this.forecastDate, this.week, this.cycle, this.qty);
 }
@@ -27,7 +28,7 @@ class ForecastScreen extends StatefulWidget {
 
 class _ForecastScreenState extends State<ForecastScreen> {
   int _cycleDays = 60, _leadWeeks = 5, _horizonWeeks = 12;
-  int? _week; // null = all weeks
+  WeekKey? _week; // null = all weeks
   String _typeFilter = '';
   String _sort = 'date'; // date | qty | farm
 
@@ -110,7 +111,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
             (e['breeds'] as Set<String>).join(', '),
             e['date'] as String,
             _ds(d),
-            isoWeek(d),
+            WeekKey.of(d),
             c,
             e['qty'] as int));
       }
@@ -175,7 +176,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
         }
         final allRows = _build(svc.records);
         // weeks available (for the dropdown), earliest date first
-        final weekFirst = <int, String>{};
+        final weekFirst = <WeekKey, String>{};
         for (final r in allRows) {
           final m = _ds(_mondayOf(DateTime.parse(r.forecastDate)));
           if (!weekFirst.containsKey(r.week) ||
@@ -222,18 +223,18 @@ class _ForecastScreenState extends State<ForecastScreen> {
                     border: Border.all(color: Theme.of(context).dividerColor),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: DropdownButton<int?>(
+                  child: DropdownButton<WeekKey?>(
                     value: _week,
                     isExpanded: true,
                     underline: const SizedBox.shrink(),
                     items: [
-                      DropdownMenuItem<int?>(
+                      DropdownMenuItem<WeekKey?>(
                           value: null, child: Text('📅 ${tr('fcAllWeeks')}')),
                       ...weeks.map((w) {
                         final d = DateTime.parse(weekFirst[w]!);
-                        return DropdownMenuItem<int?>(
+                        return DropdownMenuItem<WeekKey?>(
                             value: w,
-                            child: Text('Week $w · ${d.day}/${d.month}'));
+                            child: Text('${w.label} · ${d.day}/${d.month}'));
                       }),
                     ],
                     onChanged: (v) => setState(() => _week = v),
@@ -399,7 +400,7 @@ class _ForecastScreenState extends State<ForecastScreen> {
         child: Row(children: [
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(r.forecastDate, style: const TextStyle(fontWeight: FontWeight.w700)),
-            Text('Wk ${r.week} · +${r.cycle}',
+            Text('Wk ${r.week.week} · +${r.cycle}',
                 style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
           ]),
           const SizedBox(width: 12),
@@ -442,12 +443,12 @@ class _ForecastScreenState extends State<ForecastScreen> {
 /// Weekly stacked bars (by customer type) — overview of all forecast weeks.
 class _WeeklyBars extends StatelessWidget {
   final List<_FRow> rows;
-  final List<int> weeks;
-  final Map<int, String> weekFirst;
+  final List<WeekKey> weeks;
+  final Map<WeekKey, String> weekFirst;
   final DateTime Function(DateTime) mondayOf;
   final Map<String, Color> typeColors;
-  final int? selectedWeek;
-  final void Function(int) onTapWeek;
+  final WeekKey? selectedWeek;
+  final void Function(WeekKey) onTapWeek;
   const _WeeklyBars({
     required this.rows,
     required this.weeks,
@@ -460,8 +461,8 @@ class _WeeklyBars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final totals = <int, int>{};
-    final byType = <int, Map<String, int>>{};
+    final totals = <WeekKey, int>{};
+    final byType = <WeekKey, Map<String, int>>{};
     for (final r in rows) {
       totals[r.week] = (totals[r.week] ?? 0) + r.qty;
       final m = byType.putIfAbsent(r.week, () => {});
@@ -493,7 +494,7 @@ class _WeeklyBars extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Wk $w',
+                    Text('Wk ${w.week}',
                         style: const TextStyle(
                             fontSize: 12, fontWeight: FontWeight.w700)),
                     Text('${d.day}/${d.month}',

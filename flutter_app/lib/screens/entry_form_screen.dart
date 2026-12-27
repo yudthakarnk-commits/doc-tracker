@@ -4,6 +4,7 @@ import '../config.dart';
 import '../i18n.dart';
 import '../models/doc_record.dart';
 import '../services/data_service.dart';
+import '../week.dart';
 
 class EntryFormScreen extends StatefulWidget {
   final DocRecord? record;

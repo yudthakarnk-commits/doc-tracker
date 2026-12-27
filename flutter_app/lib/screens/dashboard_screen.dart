@@ -5,6 +5,7 @@ import '../config.dart';
 import '../i18n.dart';
 import '../models/doc_record.dart';
 import '../services/data_service.dart';
+import '../week.dart';
 
 final _numFmt = NumberFormat('#,##0');
 
@@ -25,7 +26,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   String _mode = 'year'; // 'year' | 'month' | 'week'
   String? _year; // null -> latest year available
   String? _month; // 'yyyy-MM'
-  int? _week;
+  WeekKey? _week;
   String? _hatchery; // null = all
 
   @override
@@ -58,14 +59,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
             .toSet()
             .toList()
           ..sort((a, b) => b.compareTo(a));
-        final weeks = svc.weeksByRecency();
+        final weeks = weeksByRecency(svc.records);
 
         final selYear =
             (_year != null && years.contains(_year)) ? _year! : (years.isNotEmpty ? years.first : '');
         final selMonth =
             (_month != null && months.contains(_month)) ? _month! : (months.isNotEmpty ? months.first : '');
-        final selWeek =
-            (_week != null && weeks.contains(_week)) ? _week! : (weeks.isNotEmpty ? weeks.first : 0);
+        final selWeek = (_week != null && weeks.contains(_week))
+            ? _week
+            : (weeks.isNotEmpty ? weeks.first : null);
 
         // Hatchery filter applies to everything (including trend)
         var base = svc.records;
@@ -79,7 +81,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         } else if (_mode == 'month' && selMonth.isNotEmpty) {
           rows = rows.where((r) => r.recordDate.startsWith(selMonth)).toList();
         } else if (_mode == 'week') {
-          rows = rows.where((r) => r.weekNo == selWeek).toList();
+          rows = rows.where((r) => r.weekKey == selWeek).toList();
         }
 
         final totalAct =
@@ -150,13 +152,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                       onChanged: (v) =>
                                           setState(() => _month = v),
                                     )
-                                  : _dd<int>(
-                                      value: selWeek == 0 ? null : selWeek,
+                                  : _dd<WeekKey>(
+                                      value: selWeek,
                                       items: [
                                         for (final w in weeks)
                                           DropdownMenuItem(
                                               value: w,
-                                              child: Text('Week $w')),
+                                              child: Text(w.label)),
                                       ],
                                       onChanged: (v) =>
                                           setState(() => _week = v),
