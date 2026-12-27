@@ -23,10 +23,12 @@ dev_dependencies:
   flutter_lints: ^4.0.0
   flutter_launcher_icons: ^0.14.1
 
-# Pin transitive `jni` to 1.0.0 — jni 1.0.1 (2026-07-27) ships an Android
-# build.gradle that calls kotlin() and breaks `assembleRelease`. 1.0.0 works.
-dependency_overrides:
-  jni: 1.0.0
+# `jni` was pinned to 1.0.0 because 1.0.1 shipped an android/build.gradle that
+# applied kotlin-android and set a kotlin jvmTarget, which broke assembleRelease.
+# 1.3.0 carries neither, checked by reading that file in all three published
+# archives. The pin had to go: shared_preferences_android 2.5.5 now wants
+# jni ^1.1.1 and jni_flutter 1.1.1 wants ^1.3.0, so 1.0.0 satisfied neither and
+# the release build failed to compile their generated bindings.
 
 flutter_launcher_icons:
   android: true

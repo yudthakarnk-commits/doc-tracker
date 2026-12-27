@@ -88,6 +88,17 @@ jobs:
         working-directory: flutter_app
         run: flutter pub get
 
+      # pubspec.lock is gitignored, so every build resolves afresh and a
+      # transitive bump can break a release with no commit to blame. Keep the
+      # resolved set from a green build so it can be pinned deliberately.
+      - name: Keep the resolved dependency set
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pubspec-lock
+          path: flutter_app/pubspec.lock
+          if-no-files-found: warn
+
       - name: Generate launcher icons
         working-directory: flutter_app
         run: dart run flutter_launcher_icons
