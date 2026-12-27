@@ -4,7 +4,8 @@
 build/
 .flutter-plugins
 .flutter-plugins-dependencies
-pubspec.lock
+# pubspec.lock is committed: this is an app, not a library, and an unpinned
+# transitive bump broke a release build with no commit to blame.
 
 # Platform folders are generated in CI by `flutter create`
 android/
