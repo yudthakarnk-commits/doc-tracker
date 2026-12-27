@@ -251,8 +251,15 @@ const cC=p=>p>1?'var(--re)':p>=.85?'var(--gr)':p>=.6?'var(--am)':'var(--re)';
 const cL=p=>p>1?'Over Cap':p>=.85?'Optimal':p>=.6?'Good':'Low';
 const isoWeek=d=>{const dt=new Date(d);dt.setHours(0,0,0,0);dt.setDate(dt.getDate()+3-(dt.getDay()+6)%7);const wk1=new Date(dt.getFullYear(),0,4);return 1+Math.round(((dt-wk1)/86400000-3+(wk1.getDay()+6)%7)/7);};
 const weekStart=d=>{const dt=new Date(d);const day=dt.getDay()||7;dt.setDate(dt.getDate()-day+1);return dt.toISOString().split('T')[0];};
-// ISO year — not always the calendar year, e.g. 2026-12-28 is in ISO week 1 of 2027.
+// ISO year — not always the calendar year, e.g. 2025-12-29 is in ISO week 1 of 2026,
+// and 2026-12-28 is in week 53 of 2026. Checked against Postgres isoyear/week.
 const isoWeekYear=d=>{const dt=new Date(d);dt.setHours(0,0,0,0);dt.setDate(dt.getDate()+3-(dt.getDay()+6)%7);return dt.getFullYear();};
+// One week of one year as a number: week 1 of 2027 is 202701. A bare week number repeats every year.
+const wkKey=d=>isoWeekYear(d)*100+isoWeek(d);
+const addDaysIso=(d,n)=>{const dt=new Date(d+'T00:00:00Z');dt.setUTCDate(dt.getUTCDate()+n);return dt.toISOString().split('T')[0];};
+// A target's week is the Monday stored in target_date; an undated (pre-backfill) row is taken as this year's.
+const targetKey=t=>t.target_date?wkKey(t.target_date):isoWeekYear(td())*100+t.target_week;
+const wkName=k=>'W'+(k%100)+(Math.floor(k/100)!==isoWeekYear(td())?' / '+Math.floor(k/100):'');
 const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
 // ── Toast ──
@@ -376,7 +383,7 @@ function aBdg(d,w){return'<span class="bdg '+(d>10?'dr':d>7||(w>38&&d>5)?'da':'d
 
 function renderPage(p,a){switch(p){case'db':return pgDashboard(a);case'supply':return pgSupply();case'dist':return pgDist();case'cool':return pgCool();case'sched':return pgSched();case'candle':return pgCandle();case'fc':return pgForecast();case'cap':return pgCapacity();case'houses':return pgHouses();case'std':return pgStandards();case'res':return pgResearch();case'rep':return pgReports();default:return'<div class="al abl">Page not found</div>';}}
 
-function filterBar(fields){return'<div class="fbar">'+fields.map(f=>f.type==='select'?'<select onchange="setState({'+f.key+':this.value})"><option value="">'+f.label+'</option>'+f.opts.map(o=>'<option value="'+o+'"'+(state[f.key]===o?' selected':'')+'>'+o+'</option>').join('')+'</select>':'<input type="search" placeholder="'+f.label+'" value="'+(state[f.key]||'')+'" oninput="setState({'+f.key+':this.value})"/>').join('')+'</div>';}
+function filterBar(fields){return'<div class="fbar">'+fields.map(f=>f.type==='select'?'<select onchange="setState({'+f.key+':this.value})"><option value="">'+f.label+'</option>'+f.opts.map(o=>{const v=o&&o.v!==undefined?o.v:o,t=o&&o.l!==undefined?o.l:o;return'<option value="'+v+'"'+(String(state[f.key])===String(v)?' selected':'')+'>'+t+'</option>';}).join('')+'</select>':'<input type="search" placeholder="'+f.label+'" value="'+(state[f.key]||'')+'" oninput="setState({'+f.key+':this.value})"/>').join('')+'</div>';}
 
 // ══════════════════════════════════════════
 // DASHBOARD
@@ -387,7 +394,8 @@ function pgDashboard(alerts){
   const as=state.settings.filter(s=>s.status!=='completed');
   const ed=as.reduce((s,r)=>s+(r.forecast_doc||0),0);
   const curWk=isoWeek(td());
-  const wd=state.docTargets.filter(t=>t.target_week===curWk).reduce((s,t)=>s+(t.booking||0),0);
+  const curKey=wkKey(td());
+  const wd=state.docTargets.filter(t=>t.target_week&&targetKey(t)===curKey).reduce((s,t)=>s+(t.booking||0),0);
   const kpis=[{l:'Cool Room Stock',v:fN(ts),s:'HE in storage',c:'var(--gr)',p:Math.min(ts/TOTAL_CAP*100,100)},{l:'In Incubation',v:fN(as.reduce((s,r)=>s+(r.set_qty||0),0)),s:'eggs setting',c:'var(--am)',p:60},{l:'Expected DOC',v:fN(ed),s:'from active settings',c:'var(--pu)',p:60},{l:'Sales Demand W'+curWk,v:wd?fN(wd):'—',s:'from DOC Tracker',c:'var(--bl)',p:Math.min(wd/TOTAL_CAP*100,100)}];
   return'<div class="gr4 mb16">'+kpis.map(k=>'<div class="card kpi"><div class="kl">'+k.l+'</div><div class="kv" style="color:'+k.c+'">'+k.v+'</div><div class="ks">'+k.s+'</div><div class="kbar"><div class="kbf" style="width:'+k.p+'%;background:'+k.c+'"></div></div></div>').join('')+'</div>'+
     (alerts.length?'<div class="mb16">'+alerts.map(a=>'<div class="al '+(a.t==='r'?'are':a.t==='a'?'aw':'agr')+' mb8">'+ic(a.t==='r'?'alert':'info',12)+' '+esc(a.m)+'</div>').join('')+'</div>':'')+
@@ -404,21 +412,23 @@ function pgSupply(){
   const plans=state.farmPlans;
   const curWk=isoWeek(td());
   const demandByWk={};
-  state.docTargets.forEach(t=>{if(t.target_week)demandByWk[t.target_week]=(demandByWk[t.target_week]||0)+(t.booking||0);});
+  state.docTargets.forEach(t=>{if(t.target_week){const k=targetKey(t);demandByWk[k]=(demandByWk[k]||0)+(t.booking||0);}});
   // Sales detail is per farm and house; the table shows only the week's total.
   const soldByWk={};
-  (state.eggSales||[]).forEach(s=>{soldByWk[s.week_no]=(soldByWk[s.week_no]||0)+(s.qty_he||0);});
+  (state.eggSales||[]).forEach(s=>{const k=s.week_end_date?wkKey(s.week_end_date):isoWeekYear(td())*100+s.week_no;soldByWk[k]=(soldByWk[k]||0)+(s.qty_he||0);});
 
-  const tableRows=sortData(plans,'week_no',1).map(p=>{
+  const tableRows=sortData(plans,'week_end_date',1).map(p=>{
+    const pKey=p.week_end_date?wkKey(p.week_end_date):isoWeekYear(td())*100+p.week_no;
     // Eggs sold are gone — they cannot be set, so they come out of what is
     // available. Leaving them in would make every Gap look better than it is.
-    const sold=soldByWk[p.week_no]||0;
+    const sold=soldByWk[pKey]||0;
     const total=(p.total_farm_he||0)+(p.actual_buy_he||0)-sold;
-    const demand=demandByWk[p.week_no+3]||0;
+    // Eggs set in week N hatch in week N+3: take the calendar week 21 days on, so W51 of 2026 meets W2 of 2027.
+    const demand=demandByWk[p.week_end_date?wkKey(addDaysIso(p.week_end_date,21)):pKey+3]||0;
     const gap=total-demand;
-    const isCur=p.week_no===curWk;
-    return'<tr id="sup-w'+p.week_no+'" style="'+(isCur?'background:rgba(63,185,80,.04);outline:1px solid rgba(63,185,80,.15)':'')+'" onclick="openFarmPlanModal(\''+p.id+'\')">'+
-      '<td class="mn'+(isCur?' tg font-bold':'')+'" style="'+(isCur?'font-weight:700':'')+'"><b>'+(isCur?'▶ ':'')+'W'+p.week_no+'</b></td>'+
+    const isCur=pKey===wkKey(td());
+    return'<tr id="sup-w'+pKey+'" style="'+(isCur?'background:rgba(63,185,80,.04);outline:1px solid rgba(63,185,80,.15)':'')+'" onclick="openFarmPlanModal(\''+p.id+'\')">'+
+      '<td class="mn'+(isCur?' tg font-bold':'')+'" style="'+(isCur?'font-weight:700':'')+'"><b>'+(isCur?'▶ ':'')+wkName(pKey)+'</b></td>'+
       '<td class="mn">'+fS(p.week_end_date)+'</td>'+
       FARM_KEYS.map(k=>'<td class="mn ta-r">'+fN(p[k]||0)+'</td>').join('')+
       '<td class="mn ta-r" style="font-weight:600">'+fN(p.total_farm_he||0)+'</td>'+
@@ -607,35 +617,34 @@ function pgCandle(){
 // ══════════════════════════════════════════
 function pgForecast(){
   const supByWk={};
-  state.settings.filter(s=>s.status!=='completed').forEach(s=>{const wk=s.hatch_week_no||isoWeek(s.hatch_date);if(!supByWk[wk])supByWk[wk]={wk,date:s.hatch_date,byH:{}};supByWk[wk].byH[s.hatchery]=(supByWk[wk].byH[s.hatchery]||0)+(s.forecast_doc||0);});
+  state.settings.filter(s=>s.status!=='completed').forEach(s=>{const wk=s.hatch_date?wkKey(s.hatch_date):isoWeekYear(td())*100+s.hatch_week_no;if(!supByWk[wk])supByWk[wk]={wk,date:s.hatch_date,byH:{}};supByWk[wk].byH[s.hatchery]=(supByWk[wk].byH[s.hatchery]||0)+(s.forecast_doc||0);});
   // A target's week belongs to the year of its target_date (the week's Monday).
   // Rows written before DOC Tracker started recording that are treated as belonging
   // to the current year, which is what they were in practice.
-  const curY=isoWeekYear(td()),curWk=isoWeek(td());
   const demByWk={};
   state.docTargets.forEach(t=>{
     if(!t.target_week)return;
-    const ty=t.target_date?isoWeekYear(t.target_date):curY;
-    if(ty!==curY)return;
-    demByWk[t.target_week]=(demByWk[t.target_week]||0)+(t.booking||0);
+    const k=targetKey(t);
+    demByWk[k]=(demByWk[k]||0)+(t.booking||0);
   });
   // Planning looks forward. Sorting every known week ascending and taking the first
   // twelve showed the *lowest* week numbers — months that had already gone by, with
   // no supply against them, which read as a catastrophic shortfall.
   const allWks=[...new Set([...Object.keys(supByWk),...Object.keys(demByWk)])].map(Number).sort((a,b)=>a-b);
-  const wkOpts=allWks.map(String);
+  const wkOpts=allWks.map(k=>({v:String(k),l:wkName(k)}));
+  const curKey=wkKey(td());
   const weeks=state.fFcWk
     ? allWks.filter(wk=>wk===parseInt(state.fFcWk))
-    : (allWks.filter(wk=>wk>=curWk).slice(0,12).length
-        ? allWks.filter(wk=>wk>=curWk).slice(0,12)
+    : (allWks.filter(wk=>wk>=curKey).slice(0,12).length
+        ? allWks.filter(wk=>wk>=curKey).slice(0,12)
         : allWks.slice(-12));
   return'<div><div class="al agr mb12">Supply = forecast DOC from egg settings. Demand = DOC Tracker booking targets. Gap = Supply − Demand.</div>'+
     filterBar([{type:'select',key:'fFcWk',label:'All Weeks',opts:wkOpts}])+
     (weeks.length?
       '<div class="card mb12"><div class="ct">Forecast vs Demand</div><div class="ovx"><table><thead><tr><th>Wk</th><th>Hatch Week</th>'+HN.map(h=>'<th>'+h+'</th>').join('')+'<th>Total Supply</th><th>Sales Demand</th><th>Gap</th><th>vs Cap</th></tr></thead><tbody>'+
-      weeks.map(wk=>{const sw=supByWk[wk],ts=sw?Object.values(sw.byH).reduce((s,v)=>s+v,0):0,dem=demByWk[wk]||0,gap=ts-dem,ratio=TOTAL_CAP>0?ts/TOTAL_CAP:0;return'<tr><td class="mn"><b>W'+wk+'</b></td><td class="mn ta">'+(sw?fS(sw.date):'—')+'</td>'+HN.map(h=>'<td class="mn ta-r">'+(sw&&sw.byH[h]?fN(sw.byH[h]):'—')+'</td>').join('')+'<td class="mn ta-r tg" style="font-weight:600">'+fN(ts)+'</td><td class="mn ta-r tb">'+(dem?fN(dem):'—')+'</td><td class="mn ta-r"><span class="'+(dem?(gap<0?'gap-neg':gap>0?'gap-pos':'gap-neu'):'gap-neu')+'">'+(dem?(gap>=0?'+':'')+fN(gap):'—')+'</span></td><td class="mn" style="color:'+cC(ratio)+'">'+Math.round(ratio*100)+'% '+cL(ratio)+'</td></tr>';}).join('')+
+      weeks.map(wk=>{const sw=supByWk[wk],ts=sw?Object.values(sw.byH).reduce((s,v)=>s+v,0):0,dem=demByWk[wk]||0,gap=ts-dem,ratio=TOTAL_CAP>0?ts/TOTAL_CAP:0;return'<tr><td class="mn"><b>'+wkName(wk)+'</b></td><td class="mn ta">'+(sw?fS(sw.date):'—')+'</td>'+HN.map(h=>'<td class="mn ta-r">'+(sw&&sw.byH[h]?fN(sw.byH[h]):'—')+'</td>').join('')+'<td class="mn ta-r tg" style="font-weight:600">'+fN(ts)+'</td><td class="mn ta-r tb">'+(dem?fN(dem):'—')+'</td><td class="mn ta-r"><span class="'+(dem?(gap<0?'gap-neg':gap>0?'gap-pos':'gap-neu'):'gap-neu')+'">'+(dem?(gap>=0?'+':'')+fN(gap):'—')+'</span></td><td class="mn" style="color:'+cC(ratio)+'">'+Math.round(ratio*100)+'% '+cL(ratio)+'</td></tr>';}).join('')+
       '</tbody></table></div></div>'+
-      '<div class="card"><div class="ct">Visual Gap</div>'+weeks.map(wk=>{const sw=supByWk[wk],ts=sw?Object.values(sw.byH).reduce((s,v)=>s+v,0):0,dem=demByWk[wk]||0,gap=ts-dem,maxV=Math.max(ts,dem,1);return'<div style="margin-bottom:14px"><div class="fl aic jb mb8"><span style="font-weight:600">W'+wk+(sw?' — '+fS(sw.date):'')+'</span><span class="'+(dem?(gap<0?'gap-neg':gap>0?'gap-pos':'gap-neu'):'gap-neu')+'">Gap: '+(dem?(gap>=0?'+':'')+fN(gap):'no demand data')+'</span></div>'+['Supply','Demand'].map((lbl,i)=>{const val=i===0?ts:dem;const col=i===0?'var(--gr)':'var(--bl)';return'<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><div style="font-size:11px;color:var(--t3);width:56px">'+lbl+'</div><div class="sbar"><div class="sfill" style="width:'+Math.min(val/maxV*100,100)+'%;background:'+col+'"></div></div><div class="mn" style="width:70px;text-align:right;color:'+col+'">'+fN(val)+'</div></div>';}).join('')+'</div>';}).join('')+'</div>'
+      '<div class="card"><div class="ct">Visual Gap</div>'+weeks.map(wk=>{const sw=supByWk[wk],ts=sw?Object.values(sw.byH).reduce((s,v)=>s+v,0):0,dem=demByWk[wk]||0,gap=ts-dem,maxV=Math.max(ts,dem,1);return'<div style="margin-bottom:14px"><div class="fl aic jb mb8"><span style="font-weight:600">'+wkName(wk)+(sw?' — '+fS(sw.date):'')+'</span><span class="'+(dem?(gap<0?'gap-neg':gap>0?'gap-pos':'gap-neu'):'gap-neu')+'">Gap: '+(dem?(gap>=0?'+':'')+fN(gap):'no demand data')+'</span></div>'+['Supply','Demand'].map((lbl,i)=>{const val=i===0?ts:dem;const col=i===0?'var(--gr)':'var(--bl)';return'<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><div style="font-size:11px;color:var(--t3);width:56px">'+lbl+'</div><div class="sbar"><div class="sfill" style="width:'+Math.min(val/maxV*100,100)+'%;background:'+col+'"></div></div><div class="mn" style="width:70px;text-align:right;color:'+col+'">'+fN(val)+'</div></div>';}).join('')+'</div>';}).join('')+'</div>'
     :'<div class="card" style="text-align:center;padding:40px;color:var(--t3)">No active settings or demand data</div>')+
     '</div>';
 }
@@ -1072,7 +1081,7 @@ async function completeHatch(id){
 }
 
 // scroll to current week in supply table
-function scrollToCurrentWeek(){const el=document.getElementById('sup-w'+isoWeek(td()));if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.outline='2px solid var(--gr)';setTimeout(()=>{el.style.outline='';},2000);}}
+function scrollToCurrentWeek(){const el=document.getElementById('sup-w'+wkKey(td()));if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.outline='2px solid var(--gr)';setTimeout(()=>{el.style.outline='';},2000);}}
 
 // Opening stock used to be typed in by hand into cool_room_opening_stock. It is
 // gone: the cool room panel now derives carried-over stock from the lots, which
