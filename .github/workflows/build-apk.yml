@@ -22,8 +22,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # Pinned, not `stable`: the SDK is the one input pubspec.lock cannot hold,
+      # and a release people install should not change because upstream shipped.
+      # 3.50.4 is the version that built the APK in run 52070773752. Keep this in
+      # step with flutter-test.yml, so what the tests prove is what ships.
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: 3.50.4
           channel: stable
           cache: true
 

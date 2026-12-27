@@ -16,8 +16,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Must match build-apk.yml, or the tests prove a different SDK than ships.
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: 3.50.4
           channel: stable
           cache: true
 
